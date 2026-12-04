@@ -134,7 +134,7 @@
 
   function panelOrgs() {
     const rows = S.orgs.map((o) => `<tr><td>${esc(o.name)}</td><td class="mono">${esc(o.code)}</td><td>${Number(o.active) ? `<span class="tag">${te("actief")}</span>` : `<span class="tag off">${te("uit")}</span>`}</td>
-      <td class="actions"><button class="small" data-act="openorg" data-id="${esc(o.id)}" data-name="${esc(o.name)}">${te("Openen")}</button></td></tr>`).join("");
+      <td class="actions"><button class="small" data-act="openorg" data-id="${esc(o.id)}" data-name="${esc(o.name)}">${te("Openen")}</button>${o.code === "openbaar" ? "" : ` <button class="small danger" data-act="orgdel" data-id="${esc(o.id)}" data-name="${esc(o.name)}">${te("Verwijderen")}</button>`}</td></tr>`).join("");
     return `<div class="card"><h2>${te("Organisaties")}</h2>
       <table><tr><th>${te("Naam")}</th><th>${te("Code")}</th><th>${te("Status")}</th><th></th></tr>${rows || `<tr><td colspan="4" class="muted">${te("Nog geen organisaties.")}</td></tr>`}</table></div>
       <form class="card" data-form="org"><h2>${te("Nieuwe organisatie")}</h2><div class="row">
@@ -447,6 +447,14 @@
     menu: () => { S.menu = !S.menu; render(); },
     chpw: () => viewChangePassword(false),
     logout: async () => { try { await api("POST", "/auth/logout", {}); } catch { /* maakt niet uit */ } S.me = null; S.secret = null; viewLogin(); },
+    orgdel: ({ id, name }) => guard(async () => {
+      const n = (await api("GET", `/students?org_id=${id}`)).students.length;
+      const typed = prompt(t("De organisatie {org} definitief verwijderen, met {n} leerlingen, hun voortgang, de klassen en de docenten die alleen hier bij horen. Dit kan niet ongedaan worden gemaakt. Typ de naam van de organisatie om te bevestigen:", { org: name, n }));
+      if (typed === null) return;
+      const r = await api("POST", `/orgs/${id}/delete`, { confirm: typed });
+      if (S.orgId === id) S.orgId = "";
+      S.secret = null; await loadOrgs(); flash(t("{org} is verwijderd ({n} leerlingen, {m} docenten of beheerders).", { org: name, n: r.students, m: r.staff })); render();
+    }),
     openorg: async ({ id }) => { S.orgId = id; S.classId = ""; S.secret = null; await go("staff"); },
     staffreset: ({ id, name, resend }) => guard(async () => {
       if (!confirm(resend ? t("Inloggegevens opnieuw sturen naar {name}? Er wordt een nieuw startwachtwoord gemaakt en gemaild; het vorige werkt dan niet meer.", { name }) : t("Nieuw startwachtwoord maken voor {name}? Het oude wachtwoord werkt dan niet meer en de persoon wordt overal uitgelogd.", { name }))) return;
