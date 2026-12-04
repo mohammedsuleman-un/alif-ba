@@ -233,6 +233,7 @@
       <div class="scroll"><table><tr><th>${te("Naam")}</th><th>${te("Klas")}</th><th>${te("Laatst ingelogd")}</th><th>${te("Wachtwoord")}</th><th></th></tr>${rows || `<tr><td colspan="5" class="muted">${te("Geen leerlingen gevonden.")}</td></tr>`}</table></div>
       ${found.length > shown.length ? `<p><button class="ghost" data-act="more">${te("Toon meer ({n} te gaan)", { n: found.length - shown.length })}</button></p>` : ""}
       ${realClass ? `<p><button class="ghost small" data-act="classcards" ${S.students.length ? "" : "disabled"}>${te("Inlogkaartjes van deze klas tonen en printen")}</button></p>` : ""}</div>
+      ${isSuper() && S.orgId ? `<div class="card"><h2>${te("Alle leerlingen verwijderen")}</h2><p class="muted">${te("Verwijdert alle leerlingen van deze organisatie definitief, met hun voortgang. Docenten, beheerders en klassen blijven bestaan.")}</p><p><button class="small danger" data-act="studpurge">${te("Alle leerlingen van deze organisatie verwijderen")}</button></p></div>` : ""}
       <form class="card" data-form="students"><h2>${te("Leerlingen toevoegen")}</h2>
         <p class="muted">${t("Eén leerling per regel, met <b>voornaam en achternaam</b>. Elke leerling krijgt een nummer, een gebruikersnaam en een wachtwoord. Een klas is niet verplicht: je kunt een leerling later aan een klas koppelen. Je kunt de wachtwoorden later weer bekijken met de knop Toon.")}</p>
         <label>${te("Klas (mag leeg blijven)")}</label>${classSelect(S.addClass || (realClass ? S.classId : ""), 'name="class_id"', t("Geen klas"))}
@@ -468,6 +469,16 @@
     studdel: ({ id, name }) => guard(async () => {
       if (!confirm(t("{name} definitief verwijderen? Dit kan niet ongedaan worden gemaakt.", { name }))) return;
       await api("DELETE", `/students/${id}`); flash(t("{name} is verwijderd.", { name })); await loadStudents(); render();
+    }),
+    studpurge: () => guard(async () => {
+      const org = (S.orgs.find((o) => o.id === S.orgId) || {}).name;
+      if (!org) return;
+      const n = (await api("GET", `/students?org_id=${S.orgId}`)).students.length;
+      if (!n) { flash(t("Deze organisatie heeft geen leerlingen.")); return render(); }
+      const typed = prompt(t("{n} leerlingen van {org} definitief verwijderen, met hun voortgang. Dit kan niet ongedaan worden gemaakt. Typ de naam van de organisatie om te bevestigen:", { n, org }));
+      if (typed === null) return;
+      const r = await api("POST", `/orgs/${S.orgId}/students/delete-all`, { confirm: typed });
+      S.secret = null; flash(t("{n} leerlingen verwijderd.", { n: r.deleted })); await loadStudents(); render();
     }),
     showpw: ({ id }) => guard(async () => { const r = await api("GET", `/students/${id}/password`); S.shown[id] = r.password; render(); }),
     hidepw: ({ id }) => { delete S.shown[id]; render(); },
