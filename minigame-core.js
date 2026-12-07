@@ -35,5 +35,24 @@
     store.set(attemptsKey(pid), data);
   }
 
-  window.MiniCore = { store, lang, dir, RETURN_HASH, loadAttempts, recordAttempt };
+  // Het personage van het kind in een spel: staat in een vakje, kan juichen (goed) of omvallen (fout).
+  function heroHtml(pid, mood) {
+    try { const c = window.Character && Character.getConfig ? Character.getConfig(pid) : null; if (c) return Character.svg(c, mood); } catch {}
+    return "<span class=\"mg-hero-emoji\">🧒</span>";
+  }
+  // anim: "hero-cheer" (hupje), "hero-tip" (valt om en blijft liggen tot de volgende aanroep), "hero-up" (staat weer op)
+  function heroSet(el, pid, mood, anim) {
+    if (!el) return;
+    el.innerHTML = heroHtml(pid, mood);
+    el.classList.remove("hero-cheer", "hero-tip", "hero-up");
+    if (anim) { void el.offsetWidth; el.classList.add(anim); }
+  }
+  function heroMount(field, pid, id) {
+    let el = document.getElementById(id);
+    if (!el && field) { el = document.createElement("div"); el.id = id; el.className = "mg-hero"; field.insertBefore(el, field.firstChild); }
+    heroSet(el, pid, "idle");
+    return el;
+  }
+
+  window.MiniCore = { store, lang, dir, RETURN_HASH, loadAttempts, recordAttempt, heroSet, heroMount };
 })();

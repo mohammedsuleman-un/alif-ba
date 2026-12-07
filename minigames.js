@@ -8,18 +8,6 @@
 
   const AF = window.ArF || { fem: (s) => s, deep: (t) => t }; // Arabisch: vrouwelijke vorm voor meisjes (ar-gender.js)
   const GAMES = [
-    { key: "autos", hash: "#/gamestage/autos/1", icon: "🏎️",
-      title: { nl: "Snelweg", en: "Highway Chase", ar: "طريق السرعة", tr: "Otoyol Avı" },
-      sub: { nl: "Rijd langs de snelweg en jaag op de goede letter", en: "Race down the highway and chase the right letter", ar: "اسمع الصوت واضغط السيارة الصحيحة", tr: "Sesi duy ve doğru arabaya dokun" } },
-    { key: "stones", hash: "#/gamestage/stones/1", icon: "🪷", world2: true, world3: true,
-      title: { nl: "Stapstenen", en: "Stepping Stones", ar: "حجارة العبور", tr: "Basamak Taşları" },
-      sub: { nl: "Hoor de klank en spring op de goede steen", en: "Hear the sound and jump on the right stone", ar: "اسمع الصوت واقفز على الحجر الصحيح", tr: "Sesi duy ve doğru taşa zıpla" } },
-    { key: "vloot", hash: "#/gamestage/vloot/1", icon: "⛵", world3: true, world4: true, only3: true,
-      title: { nl: "Woordenvloot", en: "Word Fleet", ar: "أسطول الكلمات", tr: "Kelime Filosu" },
-      sub: { nl: "Hoor het woord en tik het goede bootje", en: "Hear the word and tap the right boat", ar: "اسمع الكلمة والمس القارب الصحيح", tr: "Kelimeyi duy ve doğru tekneye dokun" } },
-    { key: "klank", hash: "#/gamestage/klank/1", icon: "🎵", world3: true, only3: true,
-      title: { nl: "Klankdrie", en: "Sound Three", ar: "ثلاثية الصوت", tr: "Üçlü Ses" },
-      sub: { nl: "Welke lange klinker hoor je in het woord?", en: "Which long vowel do you hear in the word?", ar: "أيّ مدٍّ تسمع في الكلمة؟", tr: "Kelimede hangi med harfini duyuyorsun?" } },
     { key: "slingshot", hash: "#/gamestage/slingshot/1", icon: "🎯",
       title: { nl: "Katapult", en: "Slingshot", ar: "المقلاع", tr: "Sapan" },
       sub: { nl: "Hoor de letter en schiet de goede lantaarn", en: "Hear the letter and hit the right lantern", ar: "اسمع الحرف وأصب الفانوس الصحيح", tr: "Harfi duy ve doğru fenere at" } },
@@ -38,6 +26,9 @@
     { key: "harbor", hash: "#/gamestage/harbor/1", icon: "⛵", world2: true,
       title: { nl: "Havenloods", en: "Harbour Pilot", ar: "ربّان الميناء", tr: "Liman Kaptanı" },
       sub: { nl: "Vaar naar de steiger met de goede klank", en: "Sail to the pier with the right sound", ar: "أبحر إلى الرصيف الذي عليه الصوت الصحيح", tr: "Doğru sesli iskeleye yanaş" } },
+    { key: "autos", hash: "#/gamestage/autos/1", icon: "🏎️",
+      title: { nl: "Snelweg", en: "Highway Chase", ar: "طريق السرعة", tr: "Otoyol Avı" },
+      sub: { nl: "Rijd langs de snelweg en jaag op de goede letter", en: "Race down the highway and chase the right letter", ar: "اسمع الصوت واضغط السيارة الصحيحة", tr: "Sesi duy ve doğru arabaya dokun" } },
     { key: "stones", hash: "#/gamestage/stones/1", icon: "🪷", world2: true, world3: true,
       title: { nl: "Stapstenen", en: "Stepping Stones", ar: "حجارة العبور", tr: "Basamak Taşları" },
       sub: { nl: "Hoor de klank en spring op de goede steen", en: "Hear the sound and jump on the right stone", ar: "اسمع الصوت واقفز على الحجر الصحيح", tr: "Sesi duy ve doğru taşa zıpla" } },
@@ -47,6 +38,30 @@
     { key: "klank", hash: "#/gamestage/klank/1", icon: "🎵", world3: true, only3: true,
       title: { nl: "Klankdrie", en: "Sound Three", ar: "ثلاثية الصوت", tr: "Üçlü Ses" },
       sub: { nl: "Welke lange klinker hoor je in het woord?", en: "Which long vowel do you hear in the word?", ar: "أيّ مدٍّ تسمع في الكلمة؟", tr: "Kelimede hangi med harfini duyuyorsun?" } },
+    { key: "kaarten", hash: "#/gamestage/kaarten/1", icon: "🃏", only1: true,
+      title: {"nl":"Letterkaarten","en":"Letter cards","ar":"بطاقات الحروف","tr":"Harf Kartları"},
+      sub: {"nl":"Waar is de letter: los, begin, midden, eind?","en":"Find the letter in all its forms","ar":"أين الحرف بجميع صوره؟","tr":"Harfi tüm şekilleriyle bul"} },
+    { key: "woordmet", hash: "#/gamestage/woordmet/1", icon: "🔎", only1: true,
+      title: {"nl":"Letterzoeker","en":"Letter finder","ar":"أين سمعت الحرف","tr":"Harf Avcısı"},
+      sub: {"nl":"In welk woord zit de letter?","en":"Which word contains the letter?","ar":"في أي كلمة الحرف؟","tr":"Harf hangi kelimede?"} },
+    { key: "mist", hash: "#/gamestage/mist/1", icon: "🧩", only1: true,
+      title: {"nl":"Ontbrekende letter","en":"Missing letter","ar":"الحرف الناقص","tr":"Eksik Harf"},
+      sub: {"nl":"Vul de letter in de goede vorm in","en":"Fill in the letter in the right form","ar":"ضع الحرف الناقص بصورته الصحيحة","tr":"Harfi doğru şekliyle yerleştir"} },
+    { key: "bouw", hash: "#/gamestage/bouw/1", icon: "🧱", world2: true, only1: false, only2: true,
+      title: {"nl":"Woordbouwer","en":"Word builder","ar":"ركّب الكلمة","tr":"Kelime Kur"},
+      sub: {"nl":"Zet de letters op volgorde","en":"Put the letters in order","ar":"اجمع الحروف لتكوين الكلمة","tr":"Harfleri sırala"} },
+    { key: "lang", hash: "#/gamestage/lang/1", icon: "📏", world3: true, only3: true,
+      title: {"nl":"Kort of lang","en":"Short or long","ar":"قصير أم طويل","tr":"Kısa mı uzun mu"},
+      sub: {"nl":"Hoor je قُ of قُو?","en":"Do you hear قُ or قُو?","ar":"ماذا تسمع: قُ أم قُو؟","tr":"قُ mu قُو mu?"} },
+    { key: "lang2", hash: "#/gamestage/lang2/1", icon: "🔤", world3: true, only3: true,
+      title: {"nl":"Kort of lang: woorden","en":"Short or long: words","ar":"قصير أم طويل: كلمات","tr":"Kısa mı uzun mu: kelimeler"},
+      sub: {"nl":"Hoor het hele woord, kies عَ of عَا","en":"Hear the whole word, pick عَ or عَا","ar":"اسمع الكلمة كاملة واختر عَ أم عَا","tr":"Kelimenin tamamını duy, عَ mı عَا mı seç"} },
+    { key: "tanwin", hash: "#/gamestage/tanwin/1", icon: "🔚", world4: true, only3: true,
+      title: {"nl":"Woordeinde","en":"Word ending","ar":"آخر الكلمة","tr":"Kelime Sonu"},
+      sub: {"nl":"Kies de laatste letter met tanwien","en":"Pick the last letter with tanween","ar":"اختر الحرف الأخير مع التنوين","tr":"Tenvinli son harfi seç"} },
+    { key: "teken", hash: "#/gamestage/teken/1", icon: "ّ", world4: true, only3: true,
+      title: { nl: "Zet de sjadda", en: "Place the shadda", ar: "ضع الشدة", tr: "Şeddeyi koy" },
+      sub: { nl: "Op welke letter hoort de sjadda?", en: "On which letter does the shadda go?", ar: "على أيّ حرف توضع الشدة؟", tr: "Şedde hangi harfe konur?" } },
     { key: "echo", hash: "#/gamestage/echo/1", icon: "⛰️", world4: true, only3: true,
       title: { nl: "Tanwientrio", en: "Tanween Trio", ar: "ثلاثية التنوين", tr: "Üçlü Tenvin" },
       sub: { nl: "Welk tanwien hoor je aan het eind van het woord?", en: "Which tanween do you hear at the end of the word?", ar: "أيّ تنوين تسمع في آخر الكلمة؟", tr: "Kelimenin sonunda hangi tenvini duyuyorsun?" } },
@@ -73,7 +88,8 @@
     const MG0 = window.MiniGames, wn = worldNr();
     if (MG0) MG0.setWorld(wn === 4 ? "echo" : wn === 3 ? "long" : wn === 2 ? "harakat" : "oasis"); // wereld 2/3 komen met ?w=2 / ?w=3, anders wereld 1
     activeWorld = wn;
-    const list = GAMES.filter((g) => wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || (MG0 && MG0.isHarakat())));
+    const harakat = !!(MG0 && MG0.isHarakat());
+    const list = GAMES.filter((g) => wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
     const back = wn === 4 ? "#/spel/wereld/echo_mountains" : wn === 3 ? "#/spel/wereld/river_long" : MG0 && MG0.isHarakat() ? "#/spel/wereld/flowers_valley" : D.RETURN_HASH;
     const l = GAMES[0].title[lang()] ? lang() : "nl";
     section.hidden = false; section.dataset.owner = "games";

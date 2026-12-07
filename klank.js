@@ -74,6 +74,7 @@
           <div class="chase-dots" id="kdDots"></div>
         </header>
         <div class="chase-field kd-field" id="kdField">
+          <div class="mg-hero" id="kdHero"></div>
           <button id="kdWord" class="kd-word" type="button" lang="ar" dir="rtl"></button>
           <div class="kd-choices" id="kdChoices"></div>
         </div>
@@ -85,6 +86,7 @@
     $("kdWord").onclick = () => playMissionAudio();
     $("kdHelp").onclick = () => onHelp();
     updateDots();
+    D.heroMount($("kdField"), profileId, "kdHero");
   }
   function updateDots() {
     const el = $("kdDots"); if (!el) return;
@@ -107,6 +109,7 @@
     const m = missions[missionIdx];
     helped = false; wrongThisMission = 0; busy = false; missionStart = performance.now();
     $("kdWord").textContent = m.word;
+    if (missionIdx > 0 || wrongThisMission) D.heroSet($("kdHero"), profileId, "idle");
     $("kdHelp").classList.remove("is-used");
     $("kdChoices").innerHTML = m.choices.map((c) => `<button class="kd-choice" type="button" data-kind="${c.kind}" lang="ar" dir="rtl">${c.text}</button>`).join("");
     $("kdChoices").querySelectorAll(".kd-choice").forEach((b) => { b.onclick = () => pick(b); });
@@ -123,6 +126,7 @@
     });
     if (ok) {
       btn.classList.add("is-right"); MG.fx.landOk();
+      D.heroSet($("kdHero"), profileId, "celebrate", "hero-cheer");
       solved.push({ helped, wrong: wrongThisMission }); updateDots();
       MG.sfx("ok"); MG.banner(field, { ok: true, letter: m.word });
       const finished = missionIdx + 1 >= missions.length;
@@ -132,8 +136,10 @@
       if (finished) complete(); else { missionIdx++; startMission(); }
     } else {
       wrongThisMission++; btn.classList.add("is-wrong"); MG.fx.boing();
+      D.heroSet($("kdHero"), profileId, "sad", "hero-tip"); // het jongetje/meisje valt om
       MG.sfx("no"); MG.banner(field, { ok: false, letter: m.word });
       await MG.wait(1100); MG.hideBanner(field); btn.classList.remove("is-wrong");
+      if (active && my === epoch) D.heroSet($("kdHero"), profileId, "idle", "hero-up");
       if (!active || my !== epoch) return;
       if (wrongThisMission >= 2) onHelp(true);
       busy = false; await window.AudioManager.playRandomRetryFeedback(); playMissionAudio();

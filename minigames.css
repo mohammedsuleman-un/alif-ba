@@ -436,6 +436,94 @@ html[dir="rtl"] .chase-head .g-icon-btn svg { transform: scaleX(-1); }
 .kd-choice.is-help { box-shadow: 0 0 0 6px rgba(255, 213, 74, .9), 0 0 24px rgba(255, 213, 74, .9); animation: brHelp .8s ease-in-out infinite; }
 #ecChoices .kd-choice { font-size: 72px; line-height: 1.3; }
 
+/* Zet de sjadda */
+.tk-mark { margin: 10px auto 0; width: 74px; height: 62px; border-radius: 18px; background: #fff3cf; border: 3px dashed #c99a3c; display: grid; place-items: center; font-family: "Amiri", serif; font-size: 52px; line-height: 1; color: #8a3b12; }
+.tk-letters { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px auto 0; padding: 0 10px; max-width: 640px; }
+.tk-letter { min-width: 66px; padding: 0 12px; border: 3px solid #e5c97a; border-radius: 18px; background: #fff; color: #3a2410; font-family: "Amiri", serif; font-weight: 700; font-size: clamp(40px, 11vw, 60px); line-height: 1.8; cursor: pointer; box-shadow: 0 5px 0 #e5c97a; }
+.tk-letter.is-right { background: #d6f5d0; border-color: #4caf50; box-shadow: 0 5px 0 #4caf50; }
+.tk-letter.is-wrong { animation: bbShake .45s linear 2; background: #ffd8cc; border-color: #e07a5f; }
+.tk-letter.is-help { box-shadow: 0 0 0 6px rgba(255, 213, 74, .9), 0 0 24px rgba(255, 213, 74, .9); }
+/* Wereldtoets */
+.toets-btn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 64px) + 12px + env(safe-area-inset-bottom)); z-index: 40; padding: 12px 20px; border-radius: 26px; background: linear-gradient(180deg, #7b5cd6, #5a3fb0); color: #fff; font-weight: 800; text-decoration: none; box-shadow: 0 4px 0 #3d2a80, 0 8px 18px rgba(0,0,0,.25); white-space: nowrap; font-size: 15px; }
+.ts-field { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow-y: auto; }
+.ts-card { background: #fffaf0; border: 3px solid #c99a3c; border-radius: 24px; padding: 22px; max-width: 380px; margin: 16px; text-align: center; color: #3a2410; display: flex; flex-direction: column; gap: 12px; }
+.ts-icon { font-size: 56px; line-height: 1; }
+.ts-ask { margin: 0; font-weight: 800; font-size: 18px; background: #fffaf0; padding: 6px 16px; border-radius: 16px; color: #3a2410; }
+.ts-play { width: 76px; height: 76px; font-size: 34px; }
+.ts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(440px, 92vw); }
+.ts-choice { aspect-ratio: auto; min-height: 96px; font-size: clamp(34px, 10vw, 54px); }
+/* Oefeningen (oefeningen.js) */
+.of-field { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; overflow-y: auto; padding: 14px 10px; }
+.of-prompt { min-width: 160px; max-width: 94vw; display: flex; justify-content: center; align-items: center; white-space: nowrap; }
+.of-prompt.is-ear { font-size: 52px; }
+.of-gap { display: inline-block; min-width: .55em; margin: 0 .04em; padding: 0 .1em; border-bottom: 5px dashed #c99a3c; color: #c0892b; font-style: normal; text-align: center; }
+.of-slots { display: inline-flex; gap: .18em; }
+.of-grid { display: grid; gap: 12px; width: min(520px, 94vw); grid-template-columns: repeat(3, 1fr); }
+.of-grid[data-cols="1"] { grid-template-columns: 1fr; max-width: 340px; }
+.of-grid[data-cols="2"] { grid-template-columns: 1fr 1fr; }
+.of-grid[data-cols="4"] { grid-template-columns: repeat(4, 1fr); }
+.of-grid[data-cols="5"] { grid-template-columns: repeat(5, 1fr); }
+.of-choice { min-height: 82px; border: 3px solid #e5c97a; border-radius: 20px; background: #fff; color: #3a2410; font-family: "Amiri", serif; font-weight: 700; font-size: clamp(36px, 10vw, 56px); line-height: 1.7; padding: 0 4px; cursor: pointer; box-shadow: 0 5px 0 #e5c97a; }
+.of-choice:active { transform: translateY(3px); box-shadow: 0 2px 0 #e5c97a; }
+.of-choice.is-right { background: #d6f5d0; border-color: #4caf50; box-shadow: 0 5px 0 #4caf50; }
+.of-choice.is-wrong { animation: bbShake .45s linear 2; background: #ffd8cc; border-color: #e07a5f; }
+.of-choice.is-help { box-shadow: 0 0 0 5px rgba(255, 213, 74, .95), 0 0 22px rgba(255, 213, 74, .9); }
+
+/* Koran-tekens (wereld 5) */
+.kt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(520px, 94vw); }
+.kt-choice { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 6px; font-size: 34px; line-height: 1.5; }
+.kt-ar i { font-style: normal; color: #8a3b12; }
+.kt-choice small { font-family: "Nunito", sans-serif; font-size: 13px; line-height: 1.25; color: #5a4320; }
+.kt-tile { display: block; max-width: 86vw; min-width: 140px; max-height: 150px; border-radius: 12px; background-repeat: no-repeat; }
+/* Testomgeving */
+#fbBtn { display: none !important; }
+#testBar { position: fixed; right: 0; bottom: 92px; z-index: 9999; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font: 800 11px sans-serif; }
+#testBar button { font: inherit; border: 0; border-radius: 10px 0 0 10px; padding: 9px 9px; background: #b3261e; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+#testBar [data-a="fb"] { background: #1c7c3c; }
+#testPage { position: fixed; inset: 0; z-index: 9000; overflow-y: auto; background: #fdf7e8; color: #2f220e; direction: ltr; text-align: left; }
+.tp-wrap { max-width: 620px; margin: 0 auto; padding: 20px 18px 80px; }
+.tp-wrap h1 { font-size: 22px; margin: 6px 0 10px; }
+.tp-wrap h2 { font-size: 16px; margin: 22px 0 8px; color: #7a5410; }
+.tp-warn { background: #fff0c2; border-radius: 12px; padding: 10px 14px; }
+.tp-list { display: grid; gap: 8px; }
+.tp-list a { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 16px; background: #fff; border: 2px solid #e6c978; text-decoration: none; color: inherit; }
+.tp-list a > span { font-size: 28px; width: 36px; text-align: center; font-family: "Amiri", serif; }
+.tp-list strong { display: block; } .tp-list small { color: #6b5a3a; }
+.tp-small { font: inherit; background: none; border: 0; color: #7a5410; text-decoration: underline; cursor: pointer; padding: 0; }
+#testFb { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 14px; direction: ltr; }
+.tf-card { width: min(420px, 100%); background: #fff; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; color: #222; }
+.tf-card input, .tf-card textarea { font: inherit; padding: 10px; border: 2px solid #ddd; border-radius: 12px; }
+.tf-card button { font: 800 15px sans-serif; padding: 12px; border: 0; border-radius: 12px; background: #eee; cursor: pointer; }
+.tf-card [data-a="wa"] { background: #1c7c3c; color: #fff; }
+
+/* ---- personage in de spellen: juicht bij goed, valt om bij fout ---- */
+.mg-hero { width: 84px; height: 104px; flex: none; transform-origin: 50% 100%; pointer-events: none; }
+.mg-hero .char-render { width: 100%; height: 100%; display: block; }
+.mg-hero-emoji { font-size: 60px; display: grid; place-items: end center; height: 100%; }
+.mg-hero.hero-cheer { animation: heroCheer .9s ease-in-out 1; }
+.mg-hero.hero-tip { animation: heroTip 1.1s ease-in forwards; }
+.mg-hero.hero-up { animation: heroUp .5s ease-out 1; }
+@keyframes heroCheer { 0%, 100% { transform: translateY(0) scale(1); } 25% { transform: translateY(-26px) scale(1.08) rotate(-6deg); } 50% { transform: translateY(0); } 75% { transform: translateY(-20px) scale(1.06) rotate(6deg); } }
+@keyframes heroTip { 0% { transform: rotate(0); } 18% { transform: rotate(-16deg); } 55% { transform: rotate(82deg) translateY(4px); } 70% { transform: rotate(66deg) translateY(4px); } 85% { transform: rotate(84deg) translateY(6px); } 100% { transform: rotate(80deg) translateY(8px); } }
+@keyframes heroUp { 0% { transform: rotate(80deg) translateY(8px); } 60% { transform: rotate(-8deg); } 100% { transform: rotate(0); } }
+.of-timer { position: relative; width: min(520px, 90vw); height: 16px; border-radius: 10px; background: rgba(255, 255, 255, .55); border: 2px solid #e5c97a; overflow: hidden; flex: none; }
+.of-timer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #7bc96f, #4caf50); transition: width .25s linear; }
+.of-timer.warn i { background: linear-gradient(90deg, #f4a259, #e07a5f); }
+.of-timer-n { font-weight: 800; color: #3a2410; font-size: 15px; margin-top: -10px; flex: none; }
+.of-note { font-family: "Amiri", serif; font-size: 26px; color: #6b4a1a; background: #fffaf0; border: 2px dashed #c99a3c; border-radius: 14px; padding: 2px 14px; flex: none; }
+.of-forms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(520px, 94vw); }
+.of-forms .of-choice { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 96px; font-size: clamp(32px, 9vw, 50px); line-height: 1.5; }
+.of-forms small { font-family: "Nunito", sans-serif; font-size: 12px; font-weight: 700; color: #5a4320; line-height: 1.1; }
+.of-forms-title { font-weight: 800; color: #3a2410; background: #fffaf0; border-radius: 14px; padding: 4px 14px; font-size: 16px; flex: none; }
+.ts-choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.ts-forms { display: flex; gap: 8px; direction: rtl; font-family: "Amiri", serif; font-size: 24px; font-weight: 700; line-height: 1.3; color: #7a5a22; }
+.ts-forms span { background: #fff6dc; border-radius: 8px; padding: 0 6px; }
+.ts-ask-sub { margin: 0; font-weight: 700; font-size: 15px; color: #3a2410; background: #fff6dc; border-radius: 12px; padding: 3px 12px; }
+.kt-verse { display: flex; flex-direction: column; align-items: center; gap: 8px; background: #fffaf0; border: 3px solid #c99a3c; border-radius: 22px; padding: 12px 14px 8px; box-shadow: 0 6px 0 #e5c97a, 0 10px 22px rgba(90, 60, 10, .18); max-width: 94vw; }
+.kt-verse .kt-tile { max-height: none; max-width: 100%; background-color: #fff; border-radius: 14px; box-shadow: inset 0 0 0 2px #f0dca0; }
+.kt-verse-rule { font-weight: 800; font-size: 15px; color: #6b4a1a; }
+.kd-word.is-verse { border: 0; background: transparent; box-shadow: none; padding: 0; white-space: normal; }
+#kdHero { position: absolute; top: 6px; left: 50%; margin-left: -42px; z-index: 2; }
 /* ---- Snelweg: doorlopende race met foto-landschappen, een echte auto en letterkaarten ---- */
 .au-screen { position: relative; background: #8fd0f2; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .au-scene { position: absolute; inset: 0; overflow: hidden; contain: strict; }
