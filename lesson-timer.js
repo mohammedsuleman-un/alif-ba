@@ -8,13 +8,14 @@
   let lang = "nl";
   try { lang = JSON.parse(localStorage.getItem("lang")) || "nl"; } catch { /* */ }
   const T = {
-    nl: { btn: "Leestimer", title: "Hoe lang mogen de kinderen lezen?", min: "min", stop: "Stoppen", pause: "Pauze", go: "Verder", up: "Tijd om!", close: "Sluiten", again: "Nog een keer" },
-    en: { btn: "Reading timer", title: "How long may the children read?", min: "min", stop: "Stop", pause: "Pause", go: "Resume", up: "Time's up!", close: "Close", again: "Again" },
-    ar: { btn: "مؤقّت القراءة", title: "كم دقيقة يقرأ الأطفال؟", min: "د", stop: "إيقاف", pause: "إيقاف مؤقت", go: "متابعة", up: "انتهى الوقت!", close: "إغلاق", again: "مرة أخرى" },
-    tr: { btn: "Okuma süresi", title: "Çocuklar ne kadar okuyabilir?", min: "dk", stop: "Durdur", pause: "Duraklat", go: "Devam", up: "Süre doldu!", close: "Kapat", again: "Tekrar" },
+    nl: { btn: "Leestimer", title: "Hoe lang mogen de kinderen lezen?", custom: "Zelf invullen", sec: "sec", min: "min", stop: "Stoppen", pause: "Pauze", go: "Verder", up: "Tijd om!", close: "Sluiten", again: "Nog een keer" },
+    en: { btn: "Reading timer", title: "How long may the children read?", custom: "Enter your own", sec: "sec", min: "min", stop: "Stop", pause: "Pause", go: "Resume", up: "Time's up!", close: "Close", again: "Again" },
+    ar: { btn: "مؤقّت القراءة", title: "كم من الوقت يقرأ الأطفال؟", custom: "أدخل وقتًا", sec: "ث", min: "د", stop: "إيقاف", pause: "إيقاف مؤقت", go: "متابعة", up: "انتهى الوقت!", close: "إغلاق", again: "مرة أخرى" },
+    tr: { btn: "Okuma süresi", title: "Çocuklar ne kadar okuyabilir?", custom: "Kendin yaz", sec: "sn", min: "dk", stop: "Durdur", pause: "Duraklat", go: "Devam", up: "Süre doldu!", close: "Kapat", again: "Tekrar" },
   };
   const t = () => T[lang] || T.nl;
-  const last = () => { try { return +localStorage.getItem("lesson_timer_min") || 2; } catch { return 2; } };
+  const last = () => { try { return +localStorage.getItem("lesson_timer_sec") || 120; } catch { return 120; } };
+  const label = (sec) => { const x = t(), m = Math.floor(sec / 60), r = sec % 60; return (m ? m + " " + x.min : "") + (m && r ? " " : "") + (r ? r + " " + x.sec : ""); };
 
   // knop in de balk, voor de afspeelknop
   const btn = document.createElement("button");
@@ -51,11 +52,12 @@
   }
   function tick() {
     left = Math.max(0, leftAtStart - (performance.now() - t0) / 1000);
-    if (left <= 0) { clearInterval(handle); handle = null; running = false; const m = Math.round(total / 60); total = 0; draw(); finish(m); return; }
+    if (left <= 0) { clearInterval(handle); handle = null; running = false; const m = total; total = 0; draw(); finish(m); return; }
     draw();
   }
-  function start(min) {
-    total = min * 60; left = total; try { localStorage.setItem("lesson_timer_min", String(min)); } catch { /* */ }
+  function start(sec) {
+    sec = Math.max(5, Math.min(5999, Math.round(sec) || 120));
+    total = sec; left = total; try { localStorage.setItem("lesson_timer_sec", String(sec)); } catch { /* */ }
     resume();
   }
   function resume() { running = true; t0 = performance.now(); leftAtStart = left; clearInterval(handle); handle = setInterval(tick, 250); draw(); }
@@ -65,17 +67,19 @@
     chime();
     const x = t();
     over.hidden = false;
-    over.innerHTML = `<div class="lt-card"><div class="lt-big">⏰</div><h2>${x.up}</h2><button type="button" data-a="again" data-m="${min}">${x.again} (${min} ${x.min})</button><button type="button" data-a="close" class="ghost">${x.close}</button></div>`;
+    over.innerHTML = `<div class="lt-card"><div class="lt-big">⏰</div><h2>${x.up}</h2><button type="button" data-a="again" data-m="${min}">${x.again} (${label(min)})</button><button type="button" data-a="close" class="ghost">${x.close}</button></div>`;
   }
   function openMenu() {
     const x = t();
     menu.hidden = false;
-    menu.innerHTML = `<div class="lt-card"><h3>${x.title}</h3><div class="lt-opts">${[1, 2, 3, 5, 10].map((m) => `<button type="button" data-m="${m}" class="${m === last() ? "sel" : ""}">${m} ${x.min}</button>`).join("")}</div><button type="button" data-a="close" class="ghost">${x.close}</button></div>`;
+    menu.innerHTML = `<div class="lt-card"><h3>${x.title}</h3><div class="lt-opts">${[30, 60, 120, 180, 300, 600, 900].map((m) => `<button type="button" data-m="${m}" class="${m === last() ? "sel" : ""}">${label(m)}</button>`).join("")}</div>
+      <div class="lt-custom"><b>${x.custom}</b><span><input id="ltMin" type="number" min="0" max="99" inputmode="numeric" value="${Math.floor(last() / 60)}" aria-label="${x.min}"> ${x.min}</span><span><input id="ltSec" type="number" min="0" max="59" inputmode="numeric" value="${last() % 60}" aria-label="${x.sec}"> ${x.sec}</span><button type="button" data-a="custom" class="sel">▶</button></div><button type="button" data-a="close" class="ghost">${x.close}</button></div>`;
   }
   btn.addEventListener("click", () => { btn.setAttribute("aria-label", t().btn); btn.title = t().btn; total ? (menu.hidden ? openMenu() : (menu.hidden = true)) : openMenu(); });
   menu.addEventListener("click", (e) => {
     const m = e.target.closest("[data-m]"), a = e.target.closest("[data-a]");
-    if (m) { menu.hidden = true; start(+m.dataset.m); } else if (a || e.target === menu) menu.hidden = true;
+    if (a && a.dataset.a === "custom") { const sec = (+$("ltMin").value || 0) * 60 + (+$("ltSec").value || 0); if (sec >= 5) { menu.hidden = true; start(sec); } else $("ltSec").focus(); }
+    else if (m) { menu.hidden = true; start(+m.dataset.m); } else if (a || e.target === menu) menu.hidden = true;
   });
   over.addEventListener("click", (e) => {
     const a = e.target.closest("[data-a]");
@@ -105,6 +109,9 @@
 .lt-opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .lt-card button { padding: 12px 18px; border-radius: 16px; border: 3px solid #e5c97a; background: #fff; font-weight: 800; font-size: 18px; color: #3a2410; cursor: pointer; }
 .lt-card button.sel, .lt-card button[data-a="again"] { background: #f2c14e; border-color: #c99a3c; }
+.lt-custom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; border-top: 2px dashed #e5c97a; padding-top: 10px; }
+.lt-custom b { width: 100%; font-size: 14px; }
+.lt-custom input { width: 3.2em; padding: 8px 4px; border-radius: 12px; border: 3px solid #e5c97a; font: 800 18px "Nunito", sans-serif; text-align: center; color: #3a2410; }
 .lt-card button.ghost { background: transparent; border-color: transparent; font-size: 15px; }
 `;
   document.head.appendChild(css);
