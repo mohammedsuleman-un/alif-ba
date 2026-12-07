@@ -8,6 +8,18 @@
 
   const AF = window.ArF || { fem: (s) => s, deep: (t) => t }; // Arabisch: vrouwelijke vorm voor meisjes (ar-gender.js)
   const GAMES = [
+    { key: "autos", hash: "#/gamestage/autos/1", icon: "🏎️",
+      title: { nl: "Snelweg", en: "Highway Chase", ar: "طريق السرعة", tr: "Otoyol Avı" },
+      sub: { nl: "Rijd langs de snelweg en jaag op de goede letter", en: "Race down the highway and chase the right letter", ar: "اسمع الصوت واضغط السيارة الصحيحة", tr: "Sesi duy ve doğru arabaya dokun" } },
+    { key: "stones", hash: "#/gamestage/stones/1", icon: "🪷", world2: true, world3: true,
+      title: { nl: "Stapstenen", en: "Stepping Stones", ar: "حجارة العبور", tr: "Basamak Taşları" },
+      sub: { nl: "Hoor de klank en spring op de goede steen", en: "Hear the sound and jump on the right stone", ar: "اسمع الصوت واقفز على الحجر الصحيح", tr: "Sesi duy ve doğru taşa zıpla" } },
+    { key: "vloot", hash: "#/gamestage/vloot/1", icon: "⛵", world3: true, world4: true, only3: true,
+      title: { nl: "Woordenvloot", en: "Word Fleet", ar: "أسطول الكلمات", tr: "Kelime Filosu" },
+      sub: { nl: "Hoor het woord en tik het goede bootje", en: "Hear the word and tap the right boat", ar: "اسمع الكلمة والمس القارب الصحيح", tr: "Kelimeyi duy ve doğru tekneye dokun" } },
+    { key: "klank", hash: "#/gamestage/klank/1", icon: "🎵", world3: true, only3: true,
+      title: { nl: "Klankdrie", en: "Sound Three", ar: "ثلاثية الصوت", tr: "Üçlü Ses" },
+      sub: { nl: "Welke lange klinker hoor je in het woord?", en: "Which long vowel do you hear in the word?", ar: "أيّ مدٍّ تسمع في الكلمة؟", tr: "Kelimede hangi med harfini duyuyorsun?" } },
     { key: "slingshot", hash: "#/gamestage/slingshot/1", icon: "🎯",
       title: { nl: "Katapult", en: "Slingshot", ar: "المقلاع", tr: "Sapan" },
       sub: { nl: "Hoor de letter en schiet de goede lantaarn", en: "Hear the letter and hit the right lantern", ar: "اسمع الحرف وأصب الفانوس الصحيح", tr: "Harfi duy ve doğru fenere at" } },

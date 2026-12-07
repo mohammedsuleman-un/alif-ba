@@ -1221,9 +1221,9 @@
     if (isAudio) {
       const replay = () => playLetter(q.letter);
       $("gQPlay").onclick = replay;
-      AudioManager.playInstruction("which-letter").then((ok) => { if (ok) playLetter(q.letter, startTimer); }); // onderbroken (al geantwoord)? dan geen restje letter meer
+      (runState.i === 0 ? AudioManager.playInstruction("which-letter") : Promise.resolve(true)).then((ok) => { if (ok) playLetter(q.letter, startTimer); }); // onderbroken (al geantwoord)? dan geen restje letter meer
     } else {
-      AudioManager.playInstruction("find-letter");
+      if (runState.i === 0) AudioManager.playInstruction("find-letter");
       startTimer();
     }
     scr.level.querySelectorAll(".g-opt").forEach((btn) => {
@@ -1352,7 +1352,7 @@
     if (level.badge && !state.badges.includes(level.badge)) { state.badges.push(level.badge); newBadge = G.badges[level.badge]; }
     gstate.save(activeProfile.id, state);
     const newItems = Character.checkNewUnlocks(activeProfile.id, state, G.worlds);
-    const GN = { slingshot: ["🎯", { nl: "Katapult", en: "Slingshot", ar: "المقلاع", tr: "Sapan" }], photographer: ["📷", { nl: "Fotograaf", en: "Photographer", ar: "المصوّر", tr: "Fotoğrafçı" }], diver: ["🤿", { nl: "Parelduiker", en: "Pearl Diver", ar: "غوّاص اللؤلؤ", tr: "İnci Dalgıcı" }], bridge: ["🌉", { nl: "Letterbrug", en: "Letter Bridge", ar: "جسر الحروف", tr: "Harf Köprüsü" }] };
+    const GN = { autos: ["🏎️", { nl: "Snelweg", en: "Highway Chase", ar: "طريق السرعة", tr: "Otoyol Avı" }], slingshot: ["🎯", { nl: "Katapult", en: "Slingshot", ar: "المقلاع", tr: "Sapan" }], photographer: ["📷", { nl: "Fotograaf", en: "Photographer", ar: "المصوّر", tr: "Fotoğrafçı" }], diver: ["🤿", { nl: "Parelduiker", en: "Pearl Diver", ar: "غوّاص اللؤلؤ", tr: "İnci Dalgıcı" }], bridge: ["🌉", { nl: "Letterbrug", en: "Letter Bridge", ar: "جسر الحروف", tr: "Harf Köprüsü" }] };
     const oasisNow = MGd ? MGd.oasisDone(activeProfile.id) : 0;
     const newGames = MGd ? Object.keys(MGd.UNLOCKS).filter((k) => MGd.UNLOCKS[k] > oasisBefore && MGd.UNLOCKS[k] <= oasisNow) : [];
     sfx.fireworks();
@@ -1394,6 +1394,8 @@
     const nextLevel = world.levels[idx + 1];
     const worldIdx = G.worlds.findIndex((w) => w.id === world.id);
     const nextWorld = !nextLevel ? G.worlds[worldIdx + 1] : null;
+    // Verrassing: na een voltooid niveau in wereld 1 verschijnt de bonusrace (Snelweg) plotseling, zodra er genoeg geleerd is.
+    if (world.id === "letter_oasis" && MGd && oasisNow >= 2 && (newGames.includes("autos") || oasisNow % 3 === 0)) showRaceSurprise();
     const nextBtn = $("gNextLevel");
     if (nextLevel) {
       nextBtn.hidden = false;
@@ -1407,6 +1409,31 @@
       nextBtn.hidden = true;
     }
   }
+
+  // Plotselinge bonusrace: een kaart die er ineens is; het kind kan direct starten, wachten (telt af) of "later" kiezen.
+  const SURP = {
+    nl: { t: "Verrassing! Bonusrace!", s: "Rijd langs de snelweg en vang de letters. Munten te verdienen!", go: "Start", later: "Later", in: (n) => `Start over ${n}…` },
+    en: { t: "Surprise! Bonus race!", s: "Race down the highway and catch the letters. Earn coins!", go: "Start", later: "Later", in: (n) => `Starting in ${n}…` },
+    ar: { t: "مفاجأة! سباق إضافي!", s: "انطلق على الطريق السريع والتقط الحروف. اكسب عملات!", go: "ابدأ", later: "لاحقًا", in: (n) => `يبدأ بعد ${n}…` },
+    tr: { t: "Sürpriz! Bonus yarış!", s: "Otoyolda yarış ve harfleri yakala. Madeni para kazan!", go: "Başla", later: "Sonra", in: (n) => `${n} saniye sonra başlıyor…` },
+  };
+  function showRaceSurprise() {
+    const my = ++surpriseId;
+    setTimeout(() => {
+      if (my !== surpriseId || scr.complete.hidden || document.getElementById("gSurprise")) return;
+      const T = SURP[glang()] || SURP.nl;
+      const box = document.createElement("div"); box.id = "gSurprise"; box.className = "g-surprise";
+      box.innerHTML = `<div class="g-surprise-card"><div class="g-surprise-car">🏎️</div><h2>${T.t}</h2><p>${T.s}</p><button type="button" class="g-cta g-cta-primary" id="gSurGo">${T.go} →</button><small id="gSurIn"></small><button type="button" class="g-cta ghost" id="gSurLater">${T.later}</button></div>`;
+      scr.complete.appendChild(box); sfx.fireworks();
+      let n = 8, timer = null;
+      const stop = () => { clearInterval(timer); box.remove(); surpriseId++; };
+      const go = () => { stop(); gohash("#/gamestage/autos/1"); };
+      $("gSurGo").onclick = go; $("gSurLater").onclick = stop;
+      const tick = () => { const el = $("gSurIn"); if (el) el.textContent = T.in(n); if (n-- <= 0) go(); };
+      tick(); timer = setInterval(() => { if (scr.complete.hidden) { stop(); return; } tick(); }, 1000);
+    }, 1600);
+  }
+  let surpriseId = 0;
 
   // ---------- Totale kaart: alle hoofdstukken (werelden) op één kaart ----------
   // Hoofdstuk 1 onderaan, 9 bovenaan. Per hoofdstuk: gedaan / huidig / open / op slot / binnenkort.
@@ -1539,6 +1566,7 @@
     ["bridge", "🌉", { nl: "Letterbrug", en: "Letter Bridge", ar: "جسر الحروف", tr: "Harf Köprüsü" }, false, true, false, true],
     ["bubbles", "🫧", { nl: "Feestbellen", en: "Festival Bubbles", ar: "فقاعات الاحتفال", tr: "Festival Balonları" }, true, true],
     ["harbor", "⛵", { nl: "Havenloods", en: "Harbour Pilot", ar: "ربّان الميناء", tr: "Liman Kaptanı" }, true],
+    ["autos", "🏎️", { nl: "Snelweg", en: "Highway Chase", ar: "طريق السرعة", tr: "Otoyol Avı" }],
     ["stones", "🪷", { nl: "Stapstenen", en: "Stepping Stones", ar: "حجارة العبور", tr: "Basamak Taşları" }, true, true],
     ["vloot", "⛵", { nl: "Woordenvloot", en: "Word Fleet", ar: "أسطول الكلمات", tr: "Kelime Filosu" }, true, true, true, true],
     ["klank", "🎵", { nl: "Klankdrie", en: "Sound Three", ar: "ثلاثية الصوت", tr: "Üçlü Ses" }, true, true, true],

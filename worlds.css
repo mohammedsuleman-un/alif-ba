@@ -125,3 +125,14 @@ body.has-preview #gamestage.screen { top: 32px; }
 .g-reg-card strong { font-size: 22px; color: #3a2a00; margin-bottom: 8px; word-break: break-all; }
 .g-reg-form .g-add { color: #7a5a14; border-color: #b8862b; background: transparent; box-shadow: none; }
 .g-reg-form .g-add:active { background: rgba(184, 134, 43, .12); }
+
+/* ---- verrassing: bonusrace na een niveau ---- */
+.g-surprise { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(30, 20, 60, .62); animation: gSurIn .35s ease-out; }
+@keyframes gSurIn { from { opacity: 0; } }
+.g-surprise-card { background: linear-gradient(180deg, #fff9e4, #ffe9a8); border: 4px solid #f0b72f; border-radius: 28px; padding: 22px 24px; max-width: min(88vw, 380px); text-align: center; color: #3a2410; display: flex; flex-direction: column; gap: 10px; align-items: center; animation: gSurPop .55s cubic-bezier(.2, 1.4, .4, 1); box-shadow: 0 14px 40px rgba(0, 0, 0, .4); }
+@keyframes gSurPop { from { transform: scale(.3) rotate(-6deg); opacity: 0; } }
+.g-surprise-car { font-size: 72px; line-height: 1; animation: gSurDrive 1.1s ease-in-out infinite alternate; }
+@keyframes gSurDrive { from { transform: translateX(-18px) rotate(-3deg); } to { transform: translateX(18px) rotate(3deg); } }
+.g-surprise-card h2 { margin: 0; font-size: 26px; }
+.g-surprise-card p { margin: 0; font-weight: 700; }
+.g-surprise-card small { font-weight: 700; opacity: .75; min-height: 1.2em; }

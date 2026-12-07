@@ -312,7 +312,7 @@
   }
 
   // ---------- Feedback begrijpelijk maken: waar was het kind, op wat voor toestel, en wat betekent de korte melding ----------
-  const GAME_NAME = { slingshot: "Katapult", photographer: "Fotograaf", diver: "Parelduiker", bridge: "Letterbrug", bubbles: "Feestbellen", harbor: "Havenloods", stones: "Stapstenen", games: "Spelletjes-keuze" };
+  const GAME_NAME = { slingshot: "Katapult", photographer: "Fotograaf", diver: "Parelduiker", bridge: "Letterbrug", bubbles: "Feestbellen", harbor: "Havenloods", stones: "Stapstenen", autos: "Snelweg", games: "Spelletjes-keuze" };
   const WORLD_NAME = { letter_oasis: "Wereld 1 · Letters", flowers_valley: "Wereld 2 · Klinkertekens" };
   const TAB_NAME = { progress: "Voortgang", staff: "Docenten", classes: "Klassen", students: "Leerlingen", orgs: "Organisaties", feedback: "Feedback" };
   // Het scherm waarop de melding is gedaan (de app stuurt de adresbalk mee, bijv. #/spel/level/letter_oasis/3) in gewone taal.
