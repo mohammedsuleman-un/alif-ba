@@ -1,0 +1,131 @@
+{
+ "duur": 104.17,
+ "stukken": [
+  {
+   "naam": "n1",
+   "soort": "nl",
+   "start": 0.5,
+   "eind": 11.713
+  },
+  {
+   "naam": "b1",
+   "soort": "nl",
+   "start": 12.413,
+   "eind": 13.781
+  },
+  {
+   "naam": "ar_ba",
+   "soort": "letter",
+   "start": 14.031,
+   "eind": 14.99
+  },
+  {
+   "naam": "b2",
+   "soort": "nl",
+   "start": 15.34,
+   "eind": 22.977
+  },
+  {
+   "naam": "w_ba",
+   "soort": "woord",
+   "start": 25.977,
+   "eind": 31.929
+  },
+  {
+   "naam": "c1",
+   "soort": "nl",
+   "start": 32.929,
+   "eind": 34.853
+  },
+  {
+   "naam": "ar_ta",
+   "soort": "letter",
+   "start": 35.103,
+   "eind": 35.883
+  },
+  {
+   "naam": "c2",
+   "soort": "nl",
+   "start": 36.233,
+   "eind": 42.16
+  },
+  {
+   "naam": "w_ta",
+   "soort": "woord",
+   "start": 45.16,
+   "eind": 48.514
+  },
+  {
+   "naam": "d1",
+   "soort": "nl",
+   "start": 49.514,
+   "eind": 53.809
+  },
+  {
+   "naam": "ar_ayn",
+   "soort": "letter",
+   "start": 54.059,
+   "eind": 55.328
+  },
+  {
+   "naam": "d2",
+   "soort": "nl",
+   "start": 55.678,
+   "eind": 59.834
+  },
+  {
+   "naam": "w_ayn",
+   "soort": "woord",
+   "start": 62.834,
+   "eind": 67.941
+  },
+  {
+   "naam": "e1",
+   "soort": "nl",
+   "start": 68.941,
+   "eind": 71.537
+  },
+  {
+   "naam": "ar_alif",
+   "soort": "letter",
+   "start": 72.037,
+   "eind": 72.866
+  },
+  {
+   "naam": "ar_dal",
+   "soort": "letter",
+   "start": 73.566,
+   "eind": 75.191
+  },
+  {
+   "naam": "ar_ra",
+   "soort": "letter",
+   "start": 75.891,
+   "eind": 76.88
+  },
+  {
+   "naam": "ar_waw",
+   "soort": "letter",
+   "start": 77.58,
+   "eind": 78.725
+  },
+  {
+   "naam": "e2",
+   "soort": "nl",
+   "start": 79.325,
+   "eind": 81.839
+  },
+  {
+   "naam": "w_waw",
+   "soort": "woord",
+   "start": 84.839,
+   "eind": 90.997
+  },
+  {
+   "naam": "f",
+   "soort": "nl",
+   "start": 92.197,
+   "eind": 102.97
+  }
+ ]
+}
