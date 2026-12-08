@@ -78,7 +78,7 @@ window.GAME.chapters = [
   { n: 5, id: "ch5", theme: "light", icon: "🕌", stage: 2, areas: ["light_city"], pos: { x: .508, y: .50 }, c: ["#ffe08a", "#e0a02a"],
     title: { ar: "أحكام القراءة", nl: "Regels van het lezen", en: "Rules of reading", tr: "Okuma kuralları" },
     land: { ar: "مدينة النور", nl: "Lichtstad", en: "City of light", tr: "Nur şehri" } },
-  { n: 6, id: "ch6", theme: "forest", icon: "🌲", stage: 2, areas: ["forest_mist"], pos: { x: .684, y: .50 }, c: ["#6fb99a", "#2f7a62"],
+  { n: 6, id: "ch6", theme: "forest", icon: "🌲", stage: 2, areas: [], pos: { x: .684, y: .50 }, c: ["#6fb99a", "#2f7a62"],
     title: { ar: "أحكام النون الساكنة والتنوين", nl: "Regels van noen sakin en tanwien", en: "Noon sakin & tanween rules", tr: "Nun sakin ve tenvin hükümleri" },
     land: { ar: "غابة الضباب", nl: "Mistbos", en: "Misty forest", tr: "Sisli orman" } },
   { n: 7, id: "ch7", theme: "stars", icon: "⭐", stage: 3, areas: [], pos: { x: .341, y: .681 }, c: ["#7a8be8", "#3b46a8"],
@@ -371,47 +371,48 @@ window.GAME.chapters = [
   if (ch4) ch4.areas = ["echo_mountains"];
 })();
 
-// ---------- Wereld 5: Lichtstad (regels van het lezen) ----------
-// Geen letterniveaus maar twee opdrachten, elk met een eigen spel uit koran-tekens.js: noenregels, de haa met kleine waaw/yaa,
-// maan- en zon-lam. Een niveau telt als gehaald als het spel is uitgespeeld (koran-tekens.js zet dat in de voortgang).
-// LET OP: de indeling per vakje in die spellen moet nog door een docent worden nagekeken.
+// ---------- Wereld 5 en 6: Lichtstad en Mistbos (regels van het lezen) ----------
+// De niveaus zijn geen letterlijsten maar opdrachten met een spel uit koran-tekens.js (game + rules). `rules` = welke regels meedoen
+// (bijv. "izhaar_idghaam"); met "-i-n" erachter komt het deel i van n van de vakjes uit het boek aan bod. "1" = alle regels, alle vakjes.
+// Een niveau telt als gehaald als het spel is uitgespeeld. LET OP: de indeling per vakje moet door een docent worden nagekeken.
 (() => {
   const G = window.GAME;
   const T = (ar, nl, en, tr) => ({ ar, nl, en, tr });
-  const lvl = (n, game, icon, title, sub, rules) => ({ n, letters: [], review: [], types: [], count: 8, game, icon, title, sub, rules });
+  const lv = (n, game, rules, title, extra) => ({ n, letters: [], review: [], types: [], count: 8, game, rules, title, ...extra });
+  const HAA = T("هاء الضمير", "De haa", "The pronoun ha", "Zamir ha"), LAM = T("اللام القمرية والشمسية", "Maan- en zon-lam", "Moon and sun lam", "Kameri ve şemsi lam");
+  const part = (base, i, n, extra) => lv(0, base[0], `${base[1]}-${i}-${n}`, T(base[2].ar + " " + i, base[2].nl + " " + i, base[2].en + " " + i, base[2].tr + " " + i), extra);
+  const number = (arr) => arr.map((l, i) => ({ ...l, n: i + 1 }));
   G.worlds.push({
-    id: "light_city", theme: "light", requires: "echo_mountains", hub: true,
+    id: "light_city", theme: "light", requires: "echo_mountains",
     title: T("مدينة النور", "Lichtstad", "City of light", "Nur şehri"),
     subtitle: T("أحكام القراءة", "Regels van het lezen", "Rules of reading", "Okuma kuralları"),
     letters: [], badge: "light_master",
-    levels: [
-      lvl(1, "haa", "🕌", T("هاء الضمير", "De haa", "The pronoun ha", "Zamir ha"),
-        T("واو صغيرة أم ياء صغيرة؟", "Kleine waaw of kleine yaa?", "Small waw or small ya?", "Küçük vav mı küçük ye mi?")),
-      lvl(2, "lam", "🌙", T("اللام القمرية والشمسية", "Maan- en zon-lam", "Moon and sun lam", "Kameri ve şemsi lam"),
-        T("هل تسمع اللام؟", "Hoor je de lam of niet?", "Do you hear the lam?", "Lam'ı duyuyor musun?")),
-    ],
+    levels: number([
+      ...[1, 2, 3].map((i) => part(["haa", "waaw_yaa", HAA], i, 3)),
+      lv(0, "haa", "1", T("هاء الضمير: الكل", "De haa: alles", "The ha: all", "Zamir ha: hepsi")),
+      ...[1, 2, 3, 4, 5].map((i) => part(["lam", "maan_zon", LAM], i, 5)),
+      lv(0, "lam", "1", T("تحدي المدينة", "Lichtstad-uitdaging", "City of light challenge", "Nur şehri meydan okuması"), { challenge: true, badge: "light_master" }),
+    ]),
   });
   G.badges.light_master = { icon: "🕌", ar: "بطل مدينة النور", nl: "Meester van de Lichtstad", en: "City of light master", tr: "Nur şehri ustası" };
-})();
+  const ch5 = G.chapters.find((c) => c.id === "ch5"); if (ch5) ch5.areas = ["light_city"];
 
-// ---------- Wereld 6: Mistbos (regels van noen sakin en tanwien) ----------
-// Vier opdrachten met het noen-spel uit koran-tekens.js: steeds twee regels tegen elkaar (zodat het verschil hoorbaar wordt), daarna alle vier.
-// LET OP: de indeling per vakje moet nog door een docent worden nagekeken (zie koran-tekens.js).
-(() => {
-  const G = window.GAME;
-  const T = (ar, nl, en, tr) => ({ ar, nl, en, tr });
-  const lvl = (n, rules, icon, title, sub) => ({ n, letters: [], review: [], types: [], count: 8, game: "noen", rules, icon, title, sub });
+  const NOEN = (r, title) => lv(0, "noen", r, title);
   G.worlds.push({
-    id: "forest_mist", theme: "forest", requires: "light_city", hub: true,
+    id: "forest_mist", theme: "forest", requires: "light_city",
     title: T("غابة الضباب", "Mistbos", "Misty forest", "Sisli orman"),
     subtitle: T("أحكام النون الساكنة والتنوين", "Regels van noen sakin en tanwien", "Noon sakin & tanween rules", "Nun sakin ve tenvin hükümleri"),
     letters: [], badge: "mist_master",
-    levels: [
-      lvl(1, "izhaar_idghaam", "💡", T("إظهار وإدغام", "Izhaar of idghaam", "Izhar or idgham", "İzhar mı idğam mı"), T("duidelijk of in elkaar", "Duidelijk lezen of laten opgaan in de volgende letter", "Clear, or merged into the next letter", "Açık mı, kaynaşık mı")),
-      lvl(2, "idghaam_ikhfaa", "🌫️", T("إدغام وإخفاء", "Idghaam of ikhfaa", "Idgham or ikhfa", "İdğam mı ihfa mı"), T("sjadda of geen teken", "Sjadda op de volgende letter, of geen teken", "Shadda on the next letter, or no mark", "Şedde mi, işaret yok mu")),
-      lvl(3, "ikhfaa_iqlaab", "🌿", T("إخفاء وإقلاب", "Ikhfaa of iqlaab", "Ikhfa or iqlab", "İhfa mı iklab mı"), T("geen teken of kleine miem", "Geen teken of een kleine miem", "No mark, or a small meem", "İşaret yok mu, küçük mim mi")),
-      lvl(4, "1", "🌲", T("الأحكام الأربعة", "Alle vier de regels", "All four rules", "Dört hüküm"), T("izhaar, idghaam, ikhfaa, iqlaab", "Izhaar, idghaam, ikhfaa en iqlaab door elkaar", "Izhar, idgham, ikhfa and iqlab mixed", "İzhar, idğam, ihfa ve iklab karışık")),
-    ],
+    levels: number([
+      NOEN("izhaar_idghaam", T("إظهار وإدغام", "Izhaar of idghaam", "Izhar or idgham", "İzhar mı idğam mı")),
+      NOEN("idghaam_ikhfaa", T("إدغام وإخفاء", "Idghaam of ikhfaa", "Idgham or ikhfa", "İdğam mı ihfa mı")),
+      NOEN("ikhfaa_iqlaab", T("إخفاء وإقلاب", "Ikhfaa of iqlaab", "Ikhfa or iqlab", "İhfa mı iklab mı")),
+      NOEN("izhaar_ikhfaa", T("إظهار وإخفاء", "Izhaar of ikhfaa", "Izhar or ikhfa", "İzhar mı ihfa mı")),
+      NOEN("idghaam_iqlaab", T("إدغام وإقلاب", "Idghaam of iqlaab", "Idgham or iqlab", "İdğam mı iklab mı")),
+      NOEN("izhaar_idghaam_ikhfaa", T("ثلاثة أحكام", "Drie regels", "Three rules", "Üç hüküm")),
+      lv(0, "noen", "1", T("تحدي الغابة", "Mistbos-uitdaging", "Misty forest challenge", "Sisli orman meydan okuması"), { challenge: true, badge: "mist_master" }),
+    ]),
   });
   G.badges.mist_master = { icon: "🌲", ar: "بطل غابة الضباب", nl: "Meester van het Mistbos", en: "Misty forest master", tr: "Sisli orman ustası" };
+  const ch6 = G.chapters.find((c) => c.id === "ch6"); if (ch6) ch6.areas = ["forest_mist"];
 })();

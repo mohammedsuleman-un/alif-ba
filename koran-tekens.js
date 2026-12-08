@@ -56,7 +56,7 @@
   const HUBS = ["light_city", "forest_mist"];
   const levelFor = (k, sub) => { for (const id of HUBS) { const w = window.GAME.worlds.find((x) => x.id === id), lv = w && w.levels.find((l) => l.game === k && (l.rules || "1") === sub); if (lv) return { w, lv }; } return null; };
   const backHash = () => { const f = levelFor(kind, sub); return "#/spel/wereld/" + (f ? f.w.id : "light_city"); };
-  const ROUTE = /^#\/gamestage\/(noen|haa|lam)(\/\w+)?/;
+  const ROUTE = /^#\/gamestage\/(noen|haa|lam)(\/[\w-]+)?/;
 
   // het vakje uit het boek, uitgesneden uit de pagina-afbeelding
   function tileHtml(it) {
@@ -69,8 +69,10 @@
   }
   function buildMissions(kind) {
     let pools = POOLS[kind](), keys = Object.keys(pools);
-    const only = sub.split("_").filter((x) => pools[x]);
+    const [, pi, pn] = sub.split("-"), only = rulesOf().filter((x) => pools[x]);
     if (only.length) { pools = Object.fromEntries(only.map((x) => [x, pools[x]])); keys = only; }
+    // deel i van n: elke regel levert een eigen stuk van zijn vakjes, zodat elk niveau andere vakjes heeft
+    if (pi && pn) pools = Object.fromEntries(keys.map((x) => [x, pools[x].slice(Math.floor((+pi - 1) * pools[x].length / +pn), Math.floor(+pi * pools[x].length / +pn))]));
     const total = kind === "noen" ? 8 : 8;
     return shuffle(keys.flatMap((k) => shuffle(pools[k]).slice(0, Math.ceil(total / keys.length)))).slice(0, total);
   }
@@ -83,7 +85,8 @@
     if (s && s.dataset.owner === "tekens") { s.hidden = true; s.innerHTML = ""; delete s.dataset.owner; }
     window.AudioManager.stop();
   }
-  const choicesNow = () => { const only = sub.split("_"), all = CHOICES[kind], f = all.filter((c) => only.includes(c.id)); return f.length ? f : all; };
+  const rulesOf = () => sub.split("-")[0].split("_");
+  const choicesNow = () => { const only = rulesOf(), all = CHOICES[kind], f = all.filter((c) => only.includes(c.id)); return f.length ? f : all; };
   function setup(k, sb) {
     const pid = store.get("gp_active", null);
     if (!pid) { location.hash = "#/spel"; return; }
@@ -120,7 +123,7 @@
     s.levels = s.levels || {};
     const id = `${w.id}_l${lv.n}`, old = s.levels[id] || {}, stars = good >= missions.length - 1 ? 3 : good >= missions.length / 2 ? 2 : 1;
     s.levels[id] = { ...old, stars: Math.max(old.stars || 0, stars), attempts: (old.attempts || 0) + 1 };
-    if (w.levels.every((l) => s.levels[`${w.id}_l${l.n}`]) && w.badge) { s.badges = s.badges || []; if (!s.badges.includes(w.badge)) s.badges.push(w.badge); }
+    if (lv.badge) { s.badges = s.badges || []; if (!s.badges.includes(lv.badge)) s.badges.push(lv.badge); }
     s.lastActivity = Date.now();
     store.set(key, s);
   }

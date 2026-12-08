@@ -681,6 +681,25 @@
         { x: 0.7891, y: 0.5127 }, { x: 0.8242, y: 0.4736 }, { x: 0.7826, y: 0.3984 },
       ],
     },
+    // Wereld 5 (Lichtstad): de tien gouden sokkels, van linksonder omhoog langs de waterval en de fontein naar het paleis.
+    light_city: {
+      bg: "assets/worlds/light/map-wide.jpg",
+      w: 1536, h: 1024,
+      path: [
+        { x: 0.5100, y: 0.7666 }, { x: 0.2813, y: 0.6563 }, { x: 0.1992, y: 0.5986 }, { x: 0.3779, y: 0.4053 },
+        { x: 0.4310, y: 0.4785 }, { x: 0.4876, y: 0.5107 }, { x: 0.4922, y: 0.5566 }, { x: 0.7155, y: 0.4570 },
+        { x: 0.6803, y: 0.3828 }, { x: 0.6061, y: 0.3223 },
+      ],
+    },
+    // Wereld 6 (Mistbos): de zeven gouden sokkels, van de molen onderaan naar rechts, via de bruggen naar de boomhut.
+    forest_mist: {
+      bg: "assets/worlds/forest/map-wide.jpg",
+      w: 1536, h: 1024,
+      path: [
+        { x: 0.3958, y: 0.6836 }, { x: 0.6940, y: 0.5498 }, { x: 0.8620, y: 0.5146 }, { x: 0.7982, y: 0.3516 },
+        { x: 0.4153, y: 0.4434 }, { x: 0.3288, y: 0.3535 }, { x: 0.4336, y: 0.2305 },
+      ],
+    },
   };
 
   const oasisScale = (sceneWpx) => sceneWpx / OASIS_IMG_W;
@@ -793,7 +812,6 @@
     const cpId = `${world.id}_cp5`;
     const cpClaimed = (state.checkpoints || []).includes(cpId);
     const cpUnlocked = !!levels[4] && !!state.levels[levelId(world, levels[4])];
-    if (world.hub) return renderHubMap(world, levels, doneCount, totalStars, t);
 
     if (WIDE_MAPS[world.id] && WIDE_MAPS[world.id].path.length === levels.length) {
       return renderWideMap(world, levels, doneCount, currentIdx, totalStars, cpId, cpClaimed, cpUnlocked, t);
@@ -916,31 +934,6 @@
   }
 
   // ---------- WorldMapStage: camera/viewport-weergave voor de brede kaarten ----------
-  // Wereld zonder getekende kaart en zonder letterniveaus (Lichtstad): een rij opdrachtkaarten, elk met een eigen spel.
-  function renderHubMap(world, levels, doneCount, totalStars, t) {
-    const L = { nl: "Opdracht", en: "Task", ar: "مهمة", tr: "Görev" }[glang()] || "Opdracht";
-    scr.map.innerHTML = `
-      <div class="g-map-head g-theme-${world.theme}">
-        <button id="gSwitchProfile" class="g-icon-btn" aria-label="${t.switchProfile}">${activeProfile.avatar}</button>
-        <div class="g-map-title">
-          <span class="g-map-ar" lang="ar" dir="rtl">${world.title.ar}</span>
-          <span class="g-map-sub">${gsub(world.subtitle)}</span>
-        </div>
-        <div class="g-stats"><span>${t.levelsProgress(doneCount, levels.length)}</span><span>⭐ ${totalStars} · 🪙 ${state.coins}</span></div>
-        <a href="#/spel/kaart" class="g-icon-btn" aria-label="Kaart">🗺️</a>
-        <a href="#/spel/kledingkast" class="g-icon-btn" aria-label="${t.openWardrobe}">👕</a>
-      </div>
-      <div class="lh-wrap" style="padding:16px">
-        <div class="lh-grid" style="grid-template-columns:1fr">${levels.map((lv, i) => {
-          const open = isLevelUnlocked(world, i), stars = levelStars(world, lv);
-          return open
-            ? `<a class="lh-card" href="${levelHref(world, lv.n)}" style="flex-direction:row;gap:14px;text-align:start"><span class="lh-icon">${lv.icon}</span><span><b>${L} ${lv.n}: ${gsub(lv.title)}</b><small style="display:block">${gsub(lv.sub)}</small></span><span class="lh-stars" style="margin-inline-start:auto">${stars ? "★".repeat(stars) + "☆".repeat(3 - stars) : ""}</span></a>`
-            : `<div class="lh-card is-locked" style="flex-direction:row;gap:14px;text-align:start"><span class="lh-icon">🔒</span><span><b>${L} ${lv.n}: ${gsub(lv.title)}</b></span></div>`;
-        }).join("")}</div>
-      </div>`;
-    $("gSwitchProfile").onclick = () => gohash("#/spel");
-  }
-
   function renderWideMap(world, levels, doneCount, currentIdx, totalStars, cpId, cpClaimed, cpUnlocked, t) {
     const map = WIDE_MAPS[world.id];
     const pts = levels.map((lv, i) => ({ ...map.path[i], lv, i }));
@@ -957,7 +950,7 @@
           <span>${t.levelsProgress(doneCount, levels.length)}</span>
           <span>⭐ ${totalStars} · 🪙 ${state.coins}</span>
         </div>
-        ${world.id === "flowers_valley" ? `<a href="#/gamestage/games?w=2" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "river_long" ? `<a href="#/gamestage/games?w=3" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "echo_mountains" ? `<a href="#/gamestage/games?w=4" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : ""}
+        ${world.id === "flowers_valley" ? `<a href="#/gamestage/games?w=2" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "river_long" ? `<a href="#/gamestage/games?w=3" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "echo_mountains" ? `<a href="#/gamestage/games?w=4" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "light_city" ? `<a href="#/gamestage/games?w=5" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "forest_mist" ? `<a href="#/gamestage/games?w=6" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : ""}
         <a href="#/spel/kaart" class="g-icon-btn" aria-label="Kaart">🗺️</a>
         <a href="#/spel/kledingkast" class="g-icon-btn" aria-label="${t.openWardrobe}">👕</a>
       </div>

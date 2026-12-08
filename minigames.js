@@ -65,6 +65,15 @@
     { key: "echo", hash: "#/gamestage/echo/1", icon: "⛰️", world4: true, only3: true,
       title: { nl: "Tanwientrio", en: "Tanween Trio", ar: "ثلاثية التنوين", tr: "Üçlü Tenvin" },
       sub: { nl: "Welk tanwien hoor je aan het eind van het woord?", en: "Which tanween do you hear at the end of the word?", ar: "أيّ تنوين تسمع في آخر الكلمة؟", tr: "Kelimenin sonunda hangi tenvini duyuyorsun?" } },
+    { key: "haa", hash: "#/gamestage/haa/1", icon: "🕌", world5: true, only3: true,
+      title: { nl: "De haa", en: "The ha", ar: "هاء الضمير", tr: "Zamir ha" },
+      sub: { nl: "Kleine waaw of kleine yaa na de haa?", en: "Small waw or small ya after the ha?", ar: "واو صغيرة أم ياء صغيرة بعد الهاء؟", tr: "Ha'dan sonra küçük vav mı küçük ye mi?" } },
+    { key: "lam", hash: "#/gamestage/lam/1", icon: "🌙", world5: true, only3: true,
+      title: { nl: "Maan- of zon-lam", en: "Moon or sun lam", ar: "اللام القمرية والشمسية", tr: "Kameri mi şemsi mi" },
+      sub: { nl: "Hoor je de lam van ال, of niet?", en: "Do you hear the lam of ال or not?", ar: "هل تسمع لام ال أم لا؟", tr: "ال'deki lam'ı duyuyor musun?" } },
+    { key: "noen", hash: "#/gamestage/noen/1", icon: "🌫️", world6: true, only3: true,
+      title: { nl: "Noenregels", en: "Noon rules", ar: "أحكام النون الساكنة", tr: "Nun kuralları" },
+      sub: { nl: "Izhaar, idghaam, ikhfaa of iqlaab?", en: "Izhar, idgham, ikhfa or iqlab?", ar: "إظهار أم إدغام أم إخفاء أم إقلاب؟", tr: "İzhar, idğam, ihfa veya iklab?" } },
   ];
   const HEAD = { nl: "Kies een spelletje", en: "Pick a game", ar: "اختر لعبة", tr: "Bir oyun seç" };
   const GROUP_LABEL = { nl: "Jouw route", en: "Your path", ar: "مسارك", tr: "Yolun" };
@@ -86,11 +95,11 @@
   function setup() {
     const section = $("gamestage"); if (!section) return;
     const MG0 = window.MiniGames, wn = worldNr();
-    if (MG0) MG0.setWorld(wn === 4 ? "echo" : wn === 3 ? "long" : wn === 2 ? "harakat" : "oasis"); // wereld 2/3 komen met ?w=2 / ?w=3, anders wereld 1
+    if (MG0) MG0.setWorld(wn >= 4 ? "echo" : wn === 3 ? "long" : wn === 2 ? "harakat" : "oasis"); // wereld 2/3 komen met ?w=2 / ?w=3, anders wereld 1
     activeWorld = wn;
     const harakat = !!(MG0 && MG0.isHarakat());
-    const list = GAMES.filter((g) => wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
-    const back = wn === 4 ? "#/spel/wereld/echo_mountains" : wn === 3 ? "#/spel/wereld/river_long" : MG0 && MG0.isHarakat() ? "#/spel/wereld/flowers_valley" : D.RETURN_HASH;
+    const list = GAMES.filter((g) => wn === 6 ? g.world6 : wn === 5 ? g.world5 : wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
+    const back = wn === 6 ? "#/spel/wereld/forest_mist" : wn === 5 ? "#/spel/wereld/light_city" : wn === 4 ? "#/spel/wereld/echo_mountains" : wn === 3 ? "#/spel/wereld/river_long" : MG0 && MG0.isHarakat() ? "#/spel/wereld/flowers_valley" : D.RETURN_HASH;
     const l = GAMES[0].title[lang()] ? lang() : "nl";
     section.hidden = false; section.dataset.owner = "games";
     active = true;
@@ -104,7 +113,7 @@
           <div class="games-top"><span class="games-coins" id="gamesCoins">🪙 0</span><a href="#/spel/kledingkast" class="g-icon-btn" aria-label="Kledingkast">👕</a></div>
         </header>
         <div class="games-hub">
-          <div class="games-levels-wrap"${wn === 4 ? ' style="display:none"' : ""}>
+          <div class="games-levels-wrap"${wn >= 4 ? ' style="display:none"' : ""}>
             <p class="games-levels-title">${AF.fem(GROUP_LABEL[l])}</p>
             <div class="games-levels" id="gamesLevels"></div>
           </div>
