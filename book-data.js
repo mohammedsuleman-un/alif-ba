@@ -83,7 +83,7 @@ window.BOOK = {
       { id: "p06_28", x: 0.4322, y: 0.8527, w: 0.1286, h: 0.0918 },
       { id: "p06_29", x: 0.2830, y: 0.8527, w: 0.1304, h: 0.0918 },
     ] },
-    { n: 7, title: "شكل الحروف في وسط الكلمة", nl: "Letters in het midden van een woord", en: "Letters in the middle of a word", image: "pages/p-07.jpg", tiles: [
+    { n: 7, title: "شكل الحروف في وسط الكلمة", nl: "Letters in het midden van een woord", en: "Letters in the middle of a word", image: "pages/p-07.jpg", video: "assets/video/les-03.mp4", tiles: [
       { id: "p07_01", x: 0.7307, y: 0.2729, w: 0.1321, h: 0.0906 },
       { id: "p07_02", x: 0.5815, y: 0.2729, w: 0.1286, h: 0.0906 },
       { id: "p07_03", x: 0.4305, y: 0.2729, w: 0.1321, h: 0.0906 },
