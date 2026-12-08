@@ -624,3 +624,10 @@ html.au-active #testBar { display: none !important; }
 .ks-rule small { font-family: "Nunito", sans-serif; font-size: 13px; color: #5a4320; }
 .ks-empty { padding: 24px; font-weight: 800; color: #5a4320; }
 .vl-sail .kt-tile { width: auto !important; height: 88%; max-width: 94%; min-width: 0; max-height: none; background-color: #fff; }
+
+/* Vakjes uit het boek in de oude spellen (wereld 5 t/m 9) */
+.bb-bubble > span:has(.kt-tile), .st-stone > span:has(.kt-tile) { display: block; width: 74%; margin: 0 auto; }
+.hb-sign:has(.kt-tile) { display: block; width: 70%; left: 15%; }
+.bb-bubble .kt-tile, .st-stone .kt-tile, .hb-sign .kt-tile, .bb-flag .kt-tile { width: 100% !important; max-height: 100%; }
+.bb-flag:has(.kt-tile) { overflow: hidden; }
+.fb-letter .kt-tile { width: min(46vw, 260px) !important; }

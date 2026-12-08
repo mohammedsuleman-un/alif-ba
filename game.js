@@ -1631,7 +1631,9 @@
     const stars = levelStars(world, level), sub = `${level.game}.${level.rules || 1}`, p = { src: level.game, rules: level.rules || "1" };
     const items = K ? K.items(p.src, p.rules) : [], cls = K ? K.classes(p.src, p.rules) : null;
     const games = [["memory", "🧠", items.length >= 4], ["zoek", "🔍", !!cls], ["vloot", "⛵", items.length >= 4]].filter((g) => g[2]).map(([key, icon]) =>
-      `<button type="button" class="lh-card" data-sub="#/gamestage/${key}/${sub}"><span class="lh-icon">${icon}</span><b>${L[key]}</b><small>${L[key + "Sub"]}</small></button>`).join("");
+      `<button type="button" class="lh-card" data-sub="#/gamestage/${key}/${sub}"><span class="lh-icon">${icon}</span><b>${L[key]}</b><small>${L[key + "Sub"]}</small></button>`).join("")
+      + (items.length >= 4 ? LH_GAMES.filter((g) => ["slingshot", "photographer", "diver", "bubbles", "harbor", "stones"].includes(g[0])).map(([key, icon, nm]) =>
+        `<button type="button" class="lh-card" data-sub="#/gamestage/${key}/${sub}"><span class="lh-icon">${icon}</span><b>${nm[l] || nm.nl}</b></button>`).join("") : "");
     scr.overview.innerHTML = `
       <div class="lh-wrap">
         <div class="g-profile-head">

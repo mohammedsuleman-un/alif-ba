@@ -4,8 +4,10 @@
 (() => {
   "use strict";
 
-  const ROUTE = /^#\/gamestage\/bubbles(\/(\w+))?/;
+  const ROUTE = /^#\/gamestage\/bubbles(\/([\w.-]+))?/;
   const $ = (id) => document.getElementById(id);
+  const KH = window.KoranHook;
+  let curSub = null;
   const D = window.MiniCore;
   const MG = window.MiniGames;
   const { store, dir, lang, recordAttempt } = D;
@@ -110,7 +112,7 @@
     bubbles = m.letters.map((letter, i) => {
       const el = document.createElement("button");
       el.className = "bb-bubble"; el.type = "button"; el.dataset.i = i;
-      el.innerHTML = `<span lang="ar" dir="rtl">${letter}</span>`;
+      el.innerHTML = `<span lang="ar" dir="rtl">${KH ? KH.html(letter, 13) : letter}</span>`;
       el.onclick = () => fire(i);
       layer.appendChild(el);
       return { el, letter, i, x: 0, y: 0, ph: i * 1.9, isTarget: letter === m.target, gone: false };
@@ -147,7 +149,7 @@
   function drawBunting() {
     const el = $("bbBunting"); if (!el) return;
     const slots = Math.max(5, missions.length);
-    el.innerHTML = `<div class="bb-rope"></div><div class="bb-flags">${Array.from({ length: slots }, (_, i) => `<span class="bb-flag ${garland[i] ? "has" : ""}" lang="ar" dir="rtl">${garland[i] || ""}</span>`).join("")}</div>`;
+    el.innerHTML = `<div class="bb-rope"></div><div class="bb-flags">${Array.from({ length: slots }, (_, i) => `<span class="bb-flag ${garland[i] ? "has" : ""}" lang="ar" dir="rtl">${garland[i] ? (KH ? KH.html(garland[i], 6) : garland[i]) : ""}</span>`).join("")}</div>`;
   }
 
   async function fire(i) {
@@ -215,7 +217,7 @@
   }
   function complete() {
     MG.finish($("bbOverlay"), {
-      pid: profileId, level: MG.currentLevel(profileId), stars: solved.filter((s) => !s.helped).length,
+      pid: profileId, level: MG.currentLevel(profileId), plain: !!(KH && KH.sub()), stars: solved.filter((s) => !s.helped).length,
       onAgain: () => { missions = buildMissions(); missionIdx = 0; solved = []; garland = []; updateDots(); startMission(); },
       onBack: () => { location.hash = MG.returnHash(); },
     });
@@ -225,9 +227,11 @@
   function route() {
     const h = location.hash;
     if (!ROUTE.test(h)) { if (active) teardown(); return; }
-    if (active) return;
+    if (active && (KH ? KH.sub() : null) === curSub) return;
+    if (active) teardown();
+    curSub = KH ? KH.sub() : null;
     setup();
   }
   window.addEventListener("hashchange", route);
-  route();
+  if (document.readyState === "complete") route(); else window.addEventListener("load", route);
 })();

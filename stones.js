@@ -4,8 +4,10 @@
 (() => {
   "use strict";
 
-  const ROUTE = /^#\/gamestage\/stones(\/(\w+))?/;
+  const ROUTE = /^#\/gamestage\/stones(\/([\w.-]+))?/;
   const $ = (id) => document.getElementById(id);
+  const KH = window.KoranHook;
+  let curSub = null;
   const D = window.MiniCore;
   const MG = window.MiniGames;
   const { store, dir, lang, recordAttempt } = D;
@@ -94,7 +96,7 @@
     el.innerHTML = missions.map((_, i) => `<i class="${i < solved.length ? "done" : ""}"></i>`).join("");
   }
   function buildRows() {
-    $("stRows").innerHTML = missions.map((m, r) => `<div class="st-row" data-r="${r}">${m.stones.map((l, i) => `<button type="button" class="st-stone" data-r="${r}" data-i="${i}"><span lang="ar" dir="rtl">${l}</span></button>`).join("")}</div>`).join("");
+    $("stRows").innerHTML = missions.map((m, r) => `<div class="st-row" data-r="${r}">${m.stones.map((l, i) => `<button type="button" class="st-stone" data-r="${r}" data-i="${i}"><span lang="ar" dir="rtl">${KH ? KH.html(l, 12) : l}</span></button>`).join("")}</div>`).join("");
     $("stRows").querySelectorAll(".st-stone").forEach((b) => { b.onclick = () => jump(+b.dataset.r, +b.dataset.i); });
   }
 
@@ -222,7 +224,7 @@
   }
   function complete() {
     MG.finish($("stOverlay"), {
-      pid: profileId, level: MG.currentLevel(profileId), stars: solved.filter((s) => !s.helped).length,
+      pid: profileId, level: MG.currentLevel(profileId), plain: !!(KH && KH.sub()), stars: solved.filter((s) => !s.helped).length,
       onAgain: () => { const ch = $("stChest"); if (ch) ch.classList.remove("open"); missions = buildMissions(); missionIdx = 0; solved = []; buildRows(); updateDots(); $("stHero").innerHTML = heroHtml("idle"); busy = false; layout(); startMission(); },
       onBack: () => { location.hash = MG.returnHash(); },
     });
@@ -232,9 +234,11 @@
   function route() {
     const h = location.hash;
     if (!ROUTE.test(h)) { if (active) teardown(); return; }
-    if (active) return;
+    if (active && (KH ? KH.sub() : null) === curSub) return;
+    if (active) teardown();
+    curSub = KH ? KH.sub() : null;
     setup();
   }
   window.addEventListener("hashchange", route);
-  route();
+  if (document.readyState === "complete") route(); else window.addEventListener("load", route);
 })();

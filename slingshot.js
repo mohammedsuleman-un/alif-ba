@@ -13,10 +13,12 @@
   "use strict";
 
   const PHASER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/phaser/3.70.0/phaser.min.js";
-  const ROUTE = /^#\/gamestage\/slingshot(\/(\w+))?/;
+  const ROUTE = /^#\/gamestage\/slingshot(\/([\w.-]+))?/;
   const DEBUG = location.hostname === "localhost";
 
   const $ = (id) => document.getElementById(id);
+  const KH = window.KoranHook;
+  let curSub = null;
   const D = window.MiniCore;
   const { store, dir, lang, recordAttempt } = D;
 
@@ -241,7 +243,7 @@
 
   function complete() {
     MG.finish($("slOverlay"), {
-      pid: profileId, level: MG.currentLevel(profileId), stars: solved.filter((s) => !s.helped).length,
+      pid: profileId, level: MG.currentLevel(profileId), plain: !!(KH && KH.sub()), stars: solved.filter((s) => !s.helped).length,
       onAgain: () => { missions = buildMissions(); missionIdx = 0; solved = []; updateDots(); startMission(); },
       onBack: () => { location.hash = MG.returnHash(); },
     });
@@ -604,9 +606,11 @@
   function route() {
     const h = location.hash;
     if (!ROUTE.test(h)) { if (active) teardown(); return; }
-    if (active) return;
+    if (active && (KH ? KH.sub() : null) === curSub) return;
+    if (active) teardown();
+    curSub = KH ? KH.sub() : null;
     setup();
   }
   window.addEventListener("hashchange", route);
-  route();
+  if (document.readyState === "complete") route(); else window.addEventListener("load", route);
 })();

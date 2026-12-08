@@ -5,8 +5,10 @@
 (() => {
   "use strict";
 
-  const ROUTE = /^#\/gamestage\/harbor(\/(\w+))?/;
+  const ROUTE = /^#\/gamestage\/harbor(\/([\w.-]+))?/;
   const $ = (id) => document.getElementById(id);
+  const KH = window.KoranHook;
+  let curSub = null;
   const D = window.MiniCore;
   const MG = window.MiniGames;
   const { store, dir, lang, recordAttempt } = D;
@@ -119,7 +121,7 @@
     const m = missions[missionIdx];
     helped = false; wrongThisMission = 0; busy = false; missionStart = performance.now(); near = -1;
     $("hbHelp").classList.remove("is-used");
-    $("hbPiers").innerHTML = m.piers.map((l, i) => `<div class="hb-pier" data-i="${i}"><img class="hb-pier-img" src="assets/game/harbor/pier.png" alt="" draggable="false"><span class="hb-sign" lang="ar" dir="rtl">${l}</span></div>`).join("");
+    $("hbPiers").innerHTML = m.piers.map((l, i) => `<div class="hb-pier" data-i="${i}"><img class="hb-pier-img" src="assets/game/harbor/pier.png" alt="" draggable="false"><span class="hb-sign" lang="ar" dir="rtl">${KH ? KH.html(l, 12) : l}</span></div>`).join("");
     $("hbIslands").innerHTML = Array.from({ length: m.islands }, () => `<img class="hb-island" src="assets/game/harbor/island.png" alt="" draggable="false">`).join("");
     layout(true);
     cancelAnimationFrame(raf); const my = epoch; let last = performance.now();
@@ -203,7 +205,7 @@
   }
   function complete() {
     MG.finish($("hbOverlay"), {
-      pid: profileId, level: MG.currentLevel(profileId), stars: solved.filter((s) => !s.helped).length,
+      pid: profileId, level: MG.currentLevel(profileId), plain: !!(KH && KH.sub()), stars: solved.filter((s) => !s.helped).length,
       onAgain: () => { missions = buildMissions(); missionIdx = 0; solved = []; updateDots(); startMission(); },
       onBack: () => { location.hash = MG.returnHash(); },
     });
@@ -219,9 +221,11 @@
   function route() {
     const h = location.hash;
     if (!ROUTE.test(h)) { if (active) teardown(); return; }
-    if (active) return;
+    if (active && (KH ? KH.sub() : null) === curSub) return;
+    if (active) teardown();
+    curSub = KH ? KH.sub() : null;
     setup();
   }
   window.addEventListener("hashchange", route);
-  route();
+  if (document.readyState === "complete") route(); else window.addEventListener("load", route);
 })();

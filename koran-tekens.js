@@ -240,6 +240,8 @@
   // sub = "<soort>.<regels>", bijv. "woord.p26-1-2" of "mix5.1"; de soort is dan de bron van het niveau.
   const RULEKINDS = ["noen", "haa", "lam", "wasl", "symbool"];
   window.KoranTiles = {
+    // pagina-afbeelding + uitsnede (breuken) van een vakje, voor spellen die op een canvas tekenen
+    rect(it) { if (!it || it.show) return null; const p = window.BOOK.pages.find((x) => x.n === it.lesson), t = it.crop ? it.crop : (tileOf(it.lesson, it.k) || {}).t; return p && t ? { image: p.image, t } : null; },
     parse(sub) { const i = String(sub).indexOf("."); return i < 0 ? { src: null, rules: sub } : { src: sub.slice(0, i), rules: sub.slice(i + 1) }; },
     // [soort, regels]-paren van de bron (een mix bestaat uit meer soorten)
     parts(src, rules) { return MIX[src] ? MIX[src].map(([x, r]) => [x, r || "1"]) : [[src, rules]]; },
