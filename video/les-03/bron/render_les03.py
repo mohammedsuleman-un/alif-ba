@@ -1,4 +1,4 @@
-# Alif Ba Korani - uitlegvideo Les 3 (bladzijde 7: letters in het MIDDEN van een woord)
+﻿# Alif Ba Korani - uitlegvideo Les 3 (bladzijde 7: letters in het MIDDEN van een woord)
 # Zelfde opzet en huisstijl als les 1 (Pillow -> FFmpeg). Arabische tekst is echte tekst (Amiri, RTL, met klinkertekens),
 # vooraf gerenderd door maak_arabisch.py (Edge) naar PNG-lagen in arabisch/png/. De bladzijde komt uit pagina-07.jpg.
 # Tijden komen uit uit/tijden.json (gemaakt door maak_voiceover.py).
@@ -367,7 +367,6 @@ def frame(t):
         f = min(seg(t, sa, sa + 0.5), 1 - seg(t, sb - 0.4, sb))
         if f < 1:
             ov = Image.new("RGBA", (W, H), BG + (int(255 * (1 - f)),)); img.alpha_composite(ov)
-    titel(img, t)
     out = img.convert("RGB"); balken(out)
     return out
 
