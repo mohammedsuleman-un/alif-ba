@@ -24,7 +24,8 @@ def prep(src, out, ss=None, to=None, gain_target=-21.0):
     run("ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *pre, "-i", src, "-ac", "1", "-ar", "44100", "-af", TRIM, tmp)
     o = subprocess.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
     mean = float(re.search(r"mean_volume: (-?[0-9.]+) dB", o).group(1))
-    run("ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", tmp, "-af", f"volume={gain_target - mean:.2f}dB,afade=t=in:d=0.02,afade=t=out:d=0.05,alimiter=limit=0.95", out)
+    d0 = dur(tmp)
+    run("ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", tmp, "-af", f"volume={gain_target - mean:.2f}dB,alimiter=limit=0.95:level=false,afade=t=in:d=0.02,afade=t=out:st={d0 - 0.05:.3f}:d=0.05", out)
     os.remove(tmp)
 SEQ = []   # (sleutel, bronbestand, ss, to, pauze_na)
 def nl(k, pause): SEQ.append((k, os.path.join(HERE, "nl", k + ".mp3"), None, None, pause))
