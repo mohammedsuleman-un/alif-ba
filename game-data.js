@@ -78,7 +78,7 @@ window.GAME.chapters = [
   { n: 5, id: "ch5", theme: "light", icon: "🕌", stage: 2, areas: ["light_city"], pos: { x: .508, y: .50 }, c: ["#ffe08a", "#e0a02a"],
     title: { ar: "أحكام القراءة", nl: "Regels van het lezen", en: "Rules of reading", tr: "Okuma kuralları" },
     land: { ar: "مدينة النور", nl: "Lichtstad", en: "City of light", tr: "Nur şehri" } },
-  { n: 6, id: "ch6", theme: "forest", icon: "🌲", stage: 2, areas: [], pos: { x: .684, y: .50 }, c: ["#6fb99a", "#2f7a62"],
+  { n: 6, id: "ch6", theme: "forest", icon: "🌲", stage: 2, areas: ["forest_mist"], pos: { x: .684, y: .50 }, c: ["#6fb99a", "#2f7a62"],
     title: { ar: "أحكام النون الساكنة والتنوين", nl: "Regels van noen sakin en tanwien", en: "Noon sakin & tanween rules", tr: "Nun sakin ve tenvin hükümleri" },
     land: { ar: "غابة الضباب", nl: "Mistbos", en: "Misty forest", tr: "Sisli orman" } },
   { n: 7, id: "ch7", theme: "stars", icon: "⭐", stage: 3, areas: [], pos: { x: .341, y: .681 }, c: ["#7a8be8", "#3b46a8"],
@@ -372,26 +372,46 @@ window.GAME.chapters = [
 })();
 
 // ---------- Wereld 5: Lichtstad (regels van het lezen) ----------
-// Geen letterniveaus maar drie opdrachten, elk met een eigen spel uit koran-tekens.js: noenregels, de haa met kleine waaw/yaa,
+// Geen letterniveaus maar twee opdrachten, elk met een eigen spel uit koran-tekens.js: noenregels, de haa met kleine waaw/yaa,
 // maan- en zon-lam. Een niveau telt als gehaald als het spel is uitgespeeld (koran-tekens.js zet dat in de voortgang).
 // LET OP: de indeling per vakje in die spellen moet nog door een docent worden nagekeken.
 (() => {
   const G = window.GAME;
   const T = (ar, nl, en, tr) => ({ ar, nl, en, tr });
-  const lvl = (n, game, icon, title, sub) => ({ n, letters: [], review: [], types: [], count: 8, game, icon, title, sub });
+  const lvl = (n, game, icon, title, sub, rules) => ({ n, letters: [], review: [], types: [], count: 8, game, icon, title, sub, rules });
   G.worlds.push({
     id: "light_city", theme: "light", requires: "echo_mountains", hub: true,
     title: T("مدينة النور", "Lichtstad", "City of light", "Nur şehri"),
     subtitle: T("أحكام القراءة", "Regels van het lezen", "Rules of reading", "Okuma kuralları"),
     letters: [], badge: "light_master",
     levels: [
-      lvl(1, "noen", "🌫️", T("أحكام النون الساكنة والتنوين", "Noenregels", "Noon rules", "Nun kuralları"),
-        T("إظهار، إدغام، إخفاء، إقلاب", "Izhaar, idghaam, ikhfaa en iqlaab", "Izhar, idgham, ikhfa and iqlab", "İzhar, idğam, ihfa ve iklab")),
-      lvl(2, "haa", "🕌", T("هاء الضمير", "De haa", "The pronoun ha", "Zamir ha"),
+      lvl(1, "haa", "🕌", T("هاء الضمير", "De haa", "The pronoun ha", "Zamir ha"),
         T("واو صغيرة أم ياء صغيرة؟", "Kleine waaw of kleine yaa?", "Small waw or small ya?", "Küçük vav mı küçük ye mi?")),
-      lvl(3, "lam", "🌙", T("اللام القمرية والشمسية", "Maan- en zon-lam", "Moon and sun lam", "Kameri ve şemsi lam"),
+      lvl(2, "lam", "🌙", T("اللام القمرية والشمسية", "Maan- en zon-lam", "Moon and sun lam", "Kameri ve şemsi lam"),
         T("هل تسمع اللام؟", "Hoor je de lam of niet?", "Do you hear the lam?", "Lam'ı duyuyor musun?")),
     ],
   });
   G.badges.light_master = { icon: "🕌", ar: "بطل مدينة النور", nl: "Meester van de Lichtstad", en: "City of light master", tr: "Nur şehri ustası" };
+})();
+
+// ---------- Wereld 6: Mistbos (regels van noen sakin en tanwien) ----------
+// Vier opdrachten met het noen-spel uit koran-tekens.js: steeds twee regels tegen elkaar (zodat het verschil hoorbaar wordt), daarna alle vier.
+// LET OP: de indeling per vakje moet nog door een docent worden nagekeken (zie koran-tekens.js).
+(() => {
+  const G = window.GAME;
+  const T = (ar, nl, en, tr) => ({ ar, nl, en, tr });
+  const lvl = (n, rules, icon, title, sub) => ({ n, letters: [], review: [], types: [], count: 8, game: "noen", rules, icon, title, sub });
+  G.worlds.push({
+    id: "forest_mist", theme: "forest", requires: "light_city", hub: true,
+    title: T("غابة الضباب", "Mistbos", "Misty forest", "Sisli orman"),
+    subtitle: T("أحكام النون الساكنة والتنوين", "Regels van noen sakin en tanwien", "Noon sakin & tanween rules", "Nun sakin ve tenvin hükümleri"),
+    letters: [], badge: "mist_master",
+    levels: [
+      lvl(1, "izhaar_idghaam", "💡", T("إظهار وإدغام", "Izhaar of idghaam", "Izhar or idgham", "İzhar mı idğam mı"), T("duidelijk of in elkaar", "Duidelijk lezen of laten opgaan in de volgende letter", "Clear, or merged into the next letter", "Açık mı, kaynaşık mı")),
+      lvl(2, "idghaam_ikhfaa", "🌫️", T("إدغام وإخفاء", "Idghaam of ikhfaa", "Idgham or ikhfa", "İdğam mı ihfa mı"), T("sjadda of geen teken", "Sjadda op de volgende letter, of geen teken", "Shadda on the next letter, or no mark", "Şedde mi, işaret yok mu")),
+      lvl(3, "ikhfaa_iqlaab", "🌿", T("إخفاء وإقلاب", "Ikhfaa of iqlaab", "Ikhfa or iqlab", "İhfa mı iklab mı"), T("geen teken of kleine miem", "Geen teken of een kleine miem", "No mark, or a small meem", "İşaret yok mu, küçük mim mi")),
+      lvl(4, "1", "🌲", T("الأحكام الأربعة", "Alle vier de regels", "All four rules", "Dört hüküm"), T("izhaar, idghaam, ikhfaa, iqlaab", "Izhaar, idghaam, ikhfaa en iqlaab door elkaar", "Izhar, idgham, ikhfa and iqlab mixed", "İzhar, idğam, ihfa ve iklab karışık")),
+    ],
+  });
+  G.badges.mist_master = { icon: "🌲", ar: "بطل غابة الضباب", nl: "Meester van het Mistbos", en: "Misty forest master", tr: "Sisli orman ustası" };
 })();

@@ -780,7 +780,7 @@
   }
 
   // Wereld 1 heeft per level een keuzescherm met spelletjes; wereld 2 en verder gaat direct naar de vragen.
-  const levelHref = (world, n) => { const lv = world.levels.find((l) => l.n === +n); return lv && lv.game ? `#/gamestage/${lv.game}/1` : `#/spel/niveau/${world.id}/${n}`; }; // keuzescherm: de vragen of een van de spelletjes
+  const levelHref = (world, n) => { const lv = world.levels.find((l) => l.n === +n); return lv && lv.game ? `#/gamestage/${lv.game}/${lv.rules || 1}` : `#/spel/niveau/${world.id}/${n}`; }; // keuzescherm: de vragen of een van de spelletjes
 
   function renderMap(worldId) {
     const t = GT();

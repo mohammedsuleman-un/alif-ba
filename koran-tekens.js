@@ -52,7 +52,10 @@
     haa: ["Welk teken komt na de haa?", "Luister naar de haa en kies de kleine waaw of de kleine yaa."],
     lam: ["Maan-lam of zon-lam?", "Luister: hoor je de lam van ال, of niet?"],
   };
-  const BACK = "#/spel/wereld/light_city"; // terug naar de wereld (Lichtstad)
+  // Wereld 5 (Lichtstad) en wereld 6 (Mistbos) hebben opdrachten met dit spel; "sub" = welke regels meedoen (bijv. izhaar_idghaam), "1" = alle.
+  const HUBS = ["light_city", "forest_mist"];
+  const levelFor = (k, sub) => { for (const id of HUBS) { const w = window.GAME.worlds.find((x) => x.id === id), lv = w && w.levels.find((l) => l.game === k && (l.rules || "1") === sub); if (lv) return { w, lv }; } return null; };
+  const backHash = () => { const f = levelFor(kind, sub); return "#/spel/wereld/" + (f ? f.w.id : "light_city"); };
   const ROUTE = /^#\/gamestage\/(noen|haa|lam)(\/\w+)?/;
 
   // het vakje uit het boek, uitgesneden uit de pagina-afbeelding
@@ -65,11 +68,14 @@
     return `<span class="kt-verse"><span class="kt-tile" style="aspect-ratio:${ratio.toFixed(3)};width:${Math.min(84, ratio * 24).toFixed(0)}vw;background-image:url(${p.image});background-size:${(100 / t.w).toFixed(2)}% ${(100 / t.h).toFixed(2)}%;background-position:${((t.x / (1 - t.w)) * 100).toFixed(2)}% ${((t.y / (1 - t.h)) * 100).toFixed(2)}%"></span><span class="kt-verse-rule">✔ ${rule}</span></span>`;
   }
   function buildMissions(kind) {
-    const pools = POOLS[kind](), keys = Object.keys(pools), total = kind === "noen" ? 8 : 8;
+    let pools = POOLS[kind](), keys = Object.keys(pools);
+    const only = sub.split("_").filter((x) => pools[x]);
+    if (only.length) { pools = Object.fromEntries(only.map((x) => [x, pools[x]])); keys = only; }
+    const total = kind === "noen" ? 8 : 8;
     return shuffle(keys.flatMap((k) => shuffle(pools[k]).slice(0, Math.ceil(total / keys.length)))).slice(0, total);
   }
 
-  let kind = null, epoch = 0, profileId = null, missions = [], mi = 0, solved = [], helped = false, wrong = 0, started = 0, busy = false;
+  let sub = "1", kind = null, epoch = 0, profileId = null, missions = [], mi = 0, solved = [], helped = false, wrong = 0, started = 0, busy = false;
   function teardown() {
     kind = null; epoch++;
     document.documentElement.classList.remove("gamestage-active");
@@ -77,10 +83,11 @@
     if (s && s.dataset.owner === "tekens") { s.hidden = true; s.innerHTML = ""; delete s.dataset.owner; }
     window.AudioManager.stop();
   }
-  function setup(k) {
+  const choicesNow = () => { const only = sub.split("_"), all = CHOICES[kind], f = all.filter((c) => only.includes(c.id)); return f.length ? f : all; };
+  function setup(k, sb) {
     const pid = store.get("gp_active", null);
     if (!pid) { location.hash = "#/spel"; return; }
-    profileId = pid; kind = k; ++epoch; MG.setWorld("echo");
+    profileId = pid; sub = sb || "1"; kind = k; ++epoch; MG.setWorld("echo");
     const section = $("gamestage"); section.hidden = false; section.dataset.owner = "tekens";
     document.documentElement.classList.add("gamestage-active");
     document.documentElement.dir = dir();
@@ -95,20 +102,20 @@
         </header>
         <div class="chase-field kd-field of-field">
           <button id="ktPrompt" class="kd-word of-prompt is-ear" type="button"></button>
-          <div class="kt-grid">${CHOICES[k].map((c) => `<button type="button" class="of-choice kt-choice" data-id="${c.id}"><span class="kt-ar" lang="ar" dir="rtl">${c.sign ? `<i>${c.sign}</i> ` : ""}${c.ar}</span><small>${c.nl}</small></button>`).join("")}</div>
+          <div class="kt-grid">${choicesNow().map((c) => `<button type="button" class="of-choice kt-choice" data-id="${c.id}"><span class="kt-ar" lang="ar" dir="rtl">${c.sign ? `<i>${c.sign}</i> ` : ""}${c.ar}</span><small>${c.nl}</small></button>`).join("")}</div>
         </div>
         <div class="sling-hint">${TXT[k][1]}</div>
         <div class="chase-overlay" id="ktOverlay" hidden></div>
       </div>`;
-    $("ktBack").onclick = () => { location.hash = BACK; };
+    $("ktBack").onclick = () => { location.hash = backHash(); };
     $("ktReplay").onclick = play; $("ktPrompt").onclick = play; $("ktHelp").onclick = () => help();
     section.querySelectorAll(".kt-choice").forEach((b) => (b.onclick = () => pick(b)));
     restart();
   }
   // Lichtstad (wereld 5): een uitgespeeld spel telt als gehaald niveau. Sterren: 3 = bijna foutloos, 2 = redelijk, 1 = gehaald.
   function markLevel(k, good) {
-    const w = window.GAME.worlds.find((x) => x.id === "light_city"), lv = w && w.levels.find((l) => l.game === k);
-    if (!lv) return;
+    const f = levelFor(k, sub); if (!f) return;
+    const w = f.w, lv = f.lv;
     const key = `gp_state_${profileId}`, s = store.get(key, null) || { xp: 0, coins: 0, mastery: {}, levels: {}, badges: [], lastActivity: null };
     s.levels = s.levels || {};
     const id = `${w.id}_l${lv.n}`, old = s.levels[id] || {}, stars = good >= missions.length - 1 ? 3 : good >= missions.length / 2 ? 2 : 1;
@@ -143,7 +150,7 @@
     solved.push({ helped, wrong }); dots();
     await MG.wait(350); if (my !== epoch) return;
     await play(); await MG.wait(1600); if (my !== epoch) return;
-    if (mi + 1 >= missions.length) { markLevel(kind, solved.filter((x) => !x.helped && !x.wrong).length); MG.finish($("ktOverlay"), { pid: profileId, level: 0, plain: true, stars: solved.filter((s) => !s.helped && !s.wrong).length, onAgain: () => { $("ktOverlay").hidden = true; restart(); }, onBack: () => { location.hash = BACK; } }); }
+    if (mi + 1 >= missions.length) { markLevel(kind, solved.filter((x) => !x.helped && !x.wrong).length); MG.finish($("ktOverlay"), { pid: profileId, level: 0, plain: true, stars: solved.filter((s) => !s.helped && !s.wrong).length, onAgain: () => { $("ktOverlay").hidden = true; restart(); }, onBack: () => { location.hash = backHash(); } }); }
     else { mi++; start(); }
   }
   function help(auto) {
@@ -154,9 +161,10 @@
   function route() {
     const m = location.hash.match(ROUTE);
     if (!m) { if (kind) teardown(); return; }
-    if (kind === m[1]) return;
+    const sb = (m[2] || "/1").slice(1);
+    if (kind === m[1] && sub === sb) return;
     if (kind) teardown();
-    setup(m[1]);
+    setup(m[1], sb);
   }
   window.addEventListener("hashchange", route);
   route();
