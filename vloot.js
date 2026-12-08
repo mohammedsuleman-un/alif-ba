@@ -4,7 +4,12 @@
 (() => {
   "use strict";
 
-  const ROUTE = /^#\/gamestage\/vloot(\/(\w+))?/;
+  const ROUTE = /^#\/gamestage\/vloot(\/([\w.-]+))?/;
+  // Wereld 5 t/m 9: de bootjes dragen vakjes uit het boek (plaatjes); sub = "<soort>.<regels>" (zie KoranTiles in koran-tekens.js)
+  const KT = () => window.KoranTiles;
+  const subOf = () => { const m = location.hash.match(ROUTE); return m && m[2] && m[2].includes(".") ? m[2] : null; };
+  let ksub = null, ktiles = new Map();
+  const sailHtml = (w) => (ktiles.has(w) ? KT().crop(ktiles.get(w), 30, true) : w);
   const $ = (id) => document.getElementById(id);
   const D = window.MiniCore;
   const MG = window.MiniGames;
@@ -22,6 +27,13 @@
 
   // ---------- Missies: 5 woorden; 3 bootjes, daarna 4 en bewegend ----------
   function buildMissions() {
+    if (ksub) {
+      const p = KT().parse(ksub), items = KT().items(p.src, p.rules);
+      ktiles = new Map(items.map((it) => [`t:${it.lesson}:${it.k}`, it]));
+      ktiles.forEach((it, key) => { window.GAME.letterAudio[key] = it.audio; });
+      const keys = [...ktiles.keys()], ccfg = [{ count: 3, speed: 0 }, { count: 4, speed: 0.4 }, { count: 4, speed: 0.4 }, { count: 4, speed: 0.65 }, { count: 4, speed: 0.65 }];
+      return shuffle(keys).slice(0, 5).map((target, i) => ({ target, letters: shuffle([target, ...shuffle(keys.filter((x) => x !== target)).slice(0, ccfg[i].count - 1)]), speed: ccfg[i].speed }));
+    }
     const G = window.GAME, words = MG.wordList(), w3 = G.worlds.find((w) => w.id === (MG.isEcho() ? "echo_mountains" : "river_long"));
     const cfgs = [{ count: 3, speed: 0 }, { count: 4, speed: 0.4 }, { count: 4, speed: 0.4 }, { count: 4, speed: 0.65 }, { count: 4, speed: 0.65 }];
     return shuffle(words).slice(0, 5).map((target, i) => {
@@ -53,7 +65,7 @@
     section.hidden = false; section.dataset.owner = "vloot"; active = true;
     document.documentElement.classList.add("gamestage-active");
     document.documentElement.dir = dir();
-    missions = buildMissions(); missionIdx = 0; solved = [];
+    ksub = subOf(); missions = buildMissions(); missionIdx = 0; solved = [];
     renderChrome();
     window.addEventListener("keydown", onKey); window.addEventListener("resize", layout);
     startMission();
@@ -78,7 +90,7 @@
         <div class="sling-hint">${tt.hint}</div>
         <div class="chase-overlay" id="vlOverlay" hidden></div>
       </div>`;
-    $("vlBack").onclick = () => { location.hash = MG.returnHash(); };
+    $("vlBack").onclick = () => { location.hash = ksub ? KT().back(KT().parse(ksub).src, KT().parse(ksub).rules) : MG.returnHash(); };
     $("vlReplay").onclick = () => playMissionAudio();
     $("vlHelp").onclick = () => onHelp();
     updateDots();
@@ -108,7 +120,7 @@
     boats = m.letters.map((word, i) => {
       const el = document.createElement("button");
       el.className = "vl-boat"; el.type = "button"; el.dataset.i = i;
-      el.innerHTML = `<span class="vl-sail" lang="ar" dir="rtl">${word}</span><i class="vl-hull"></i>`;
+      el.innerHTML = `<span class="vl-sail" lang="ar" dir="rtl">${sailHtml(word)}</span><i class="vl-hull"></i>`;
       el.onclick = () => pick(i);
       layer.appendChild(el);
       return { el, word, i, x: 0, y: 0, ph: i * 1.9, isTarget: word === m.target, gone: false };
@@ -158,7 +170,7 @@
     if (ok) {
       b.gone = true; b.el.classList.add("is-away"); MG.fx.horn();
       solved.push({ helped, wrong: wrongThisMission }); updateDots();
-      MG.sfx("ok"); MG.banner(field, { ok: true, letter: m.target });
+      MG.sfx("ok"); MG.banner(field, { ok: true, letter: sailHtml(m.target) });
       const finished = missionIdx + 1 >= missions.length;
       await MG.wait(450); await window.AudioManager.playRandomCorrectFeedback(); await MG.wait(900);
       MG.hideBanner(field);
@@ -166,7 +178,7 @@
       if (finished) complete(); else { missionIdx++; startMission(); }
     } else {
       wrongThisMission++; b.el.classList.add("is-wrong"); MG.fx.boing();
-      MG.sfx("no"); MG.banner(field, { ok: false, letter: b.word });
+      MG.sfx("no"); MG.banner(field, { ok: false, letter: sailHtml(b.word) });
       await MG.wait(1100); MG.hideBanner(field); b.el.classList.remove("is-wrong");
       if (!active || my !== epoch) return;
       if (wrongThisMission >= 2) onHelp(true);
@@ -184,17 +196,19 @@
     MG.finish($("vlOverlay"), {
       pid: profileId, level: 0, plain: true, stars: solved.filter((s) => !s.helped).length,
       onAgain: () => { missions = buildMissions(); missionIdx = 0; solved = []; updateDots(); startMission(); },
-      onBack: () => { location.hash = MG.returnHash(); },
+      onBack: () => { location.hash = ksub ? KT().back(KT().parse(ksub).src, KT().parse(ksub).rules) : MG.returnHash(); },
     });
   }
-  function onKey(e) { if (active && e.key === "Escape") location.hash = MG.returnHash(); }
+  function onKey(e) { if (active && e.key === "Escape") location.hash = ksub ? KT().back(KT().parse(ksub).src, KT().parse(ksub).rules) : MG.returnHash(); }
 
   function route() {
     const h = location.hash;
     if (!ROUTE.test(h)) { if (active) teardown(); return; }
-    if (active) return;
+    if (active && subOf() === ksub) return;
+    if (active) teardown();
     setup();
   }
   window.addEventListener("hashchange", route);
-  route();
+  // bij het laden pas starten: koran-tekens.js (KoranTiles) staat in index.html na dit bestand
+  if (document.readyState === "complete") route(); else window.addEventListener("load", route);
 })();

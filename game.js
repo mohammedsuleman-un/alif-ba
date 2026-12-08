@@ -826,7 +826,7 @@
   }
 
   // Wereld 1 heeft per level een keuzescherm met spelletjes; wereld 2 en verder gaat direct naar de vragen.
-  const levelHref = (world, n) => { const lv = world.levels.find((l) => l.n === +n); return lv && lv.game ? `#/gamestage/${lv.game}/${lv.rules || 1}` : `#/spel/niveau/${world.id}/${n}`; }; // keuzescherm: de vragen of een van de spelletjes
+  const levelHref = (world, n) => `#/spel/niveau/${world.id}/${n}`; // keuzescherm: de vragen of een van de spelletjes
 
   function renderMap(worldId) {
     const t = GT();
@@ -1618,11 +1618,39 @@
     ["klank", "🎵", { nl: "Klankdrie", en: "Sound Three", ar: "ثلاثية الصوت", tr: "Üçlü Ses" }, true, true, true],
     ["echo", "⛰️", { nl: "Tanwientrio", en: "Tanween Trio", ar: "ثلاثية التنوين", tr: "Üçlü Tenvin" }, true, true, true, true],
   ];
+  // Niveau van wereld 5 t/m 9: de vragen uit het boek, of een van de extra spellen met dezelfde vakjes.
+  const KH = {
+    nl: { quiz: "Vragen uit het boek", quizSub: "Luister en kies", games: "Spelletjes met deze vakjes", lvl: "Niveau", memory: "Luister-memory", memorySub: "Zoek bij elk geluid het vakje", zoek: "Zoek de regel", zoekSub: "Tik alle vakjes met de regel", vloot: "Woordenvloot", vlootSub: "Hoor het woord en tik het bootje" },
+    en: { quiz: "Questions from the book", quizSub: "Listen and choose", games: "Games with these cards", lvl: "Level", memory: "Listen memory", memorySub: "Match each sound to its card", zoek: "Find the rule", zoekSub: "Tap all cards with the rule", vloot: "Word fleet", vlootSub: "Hear the word and tap the boat" },
+    ar: { quiz: "أسئلة من الكتاب", quizSub: "استمع واختر", games: "ألعاب بهذه البطاقات", lvl: "المستوى", memory: "ذاكرة الاستماع", memorySub: "اختر البطاقة المناسبة لكل صوت", zoek: "ابحث عن القاعدة", zoekSub: "المس كل البطاقات التي فيها القاعدة", vloot: "أسطول الكلمات", vlootSub: "اسمع الكلمة والمس القارب" },
+    tr: { quiz: "Kitaptan sorular", quizSub: "Dinle ve seç", games: "Bu kartlarla oyunlar", lvl: "Seviye", memory: "Dinleme hafızası", memorySub: "Her sese kartını bul", zoek: "Kuralı bul", zoekSub: "Kurala uyan tüm kartlara dokun", vloot: "Kelime filosu", vlootSub: "Kelimeyi duy ve tekneye dokun" },
+  };
+  function renderKoranHub(world, level) {
+    const t = GT(), l = KH[glang()] ? glang() : "nl", L = AF.deep(KH[l]), K = window.KoranTiles;
+    document.documentElement.dir = t.dir;
+    const stars = levelStars(world, level), sub = `${level.game}.${level.rules || 1}`, p = { src: level.game, rules: level.rules || "1" };
+    const items = K ? K.items(p.src, p.rules) : [], cls = K ? K.classes(p.src, p.rules) : null;
+    const games = [["memory", "🧠", items.length >= 4], ["zoek", "🔍", !!cls], ["vloot", "⛵", items.length >= 4]].filter((g) => g[2]).map(([key, icon]) =>
+      `<button type="button" class="lh-card" data-sub="#/gamestage/${key}/${sub}"><span class="lh-icon">${icon}</span><b>${L[key]}</b><small>${L[key + "Sub"]}</small></button>`).join("");
+    scr.overview.innerHTML = `
+      <div class="lh-wrap">
+        <div class="g-profile-head">
+          <a href="#/spel/wereld/${world.id}" class="g-back-book">←</a>
+          <h2 class="g-who" style="margin:0;font-size:18px;">${L.lvl} ${level.n}: ${gsub(level.title)}</h2>
+          <a href="#/spel/kledingkast" class="g-icon-btn" aria-label="${t.openWardrobe}">👕</a>
+        </div>
+        <button type="button" class="lh-quiz" id="lhQuiz"><span class="lh-icon">🌟</span><span><b>${L.quiz}</b><small>${L.quizSub}</small></span><span class="lh-stars">${stars ? "★".repeat(stars) + "☆".repeat(3 - stars) : ""}</span></button>
+        ${games ? `<p class="lh-title">${L.games}</p><div class="lh-grid">${games}</div>` : ""}
+      </div>`;
+    $("lhQuiz").onclick = () => gohash(`#/gamestage/${level.game}/${level.rules || 1}`);
+    scr.overview.querySelectorAll(".lh-card[data-sub]").forEach((b) => (b.onclick = () => gohash(b.dataset.sub)));
+  }
   function renderLevelHub(worldId, n) {
     const t = GT(), L = AF.deep(LHT[glang()] || LHT.nl), l = LHT[glang()] ? glang() : "nl";
     document.documentElement.dir = t.dir;
     const world = G.worlds.find((w) => w.id === worldId), level = world && world.levels.find((lv) => lv.n === +n);
     if (!level) return gohash(`#/spel/wereld/${worldId}`);
+    if (level.game) return renderKoranHub(world, level);
     const MG = window.MiniGames, pid = activeProfile.id, w2 = world.id === "flowers_valley", w3 = world.id === "river_long", w4 = world.id === "echo_mountains";
     const mgWorld = w4 ? "echo" : w3 ? "long" : w2 ? "harakat" : "oasis";
     if (MG) MG.setWorld(mgWorld); // de spelletjes volgen de wereld van dit level

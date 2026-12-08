@@ -87,6 +87,15 @@
     { key: "symbool", hash: "#/gamestage/symbool/1", icon: "📖", only3: true, at: { 9: "#/gamestage/symbool/1" },
       title: { nl: "Koransymbolen", en: "Qur'an symbols", ar: "رموز القرآن", tr: "Kur'an işaretleri" },
       sub: { nl: "Welk teken uit de Koran is dit?", en: "Which Qur'an sign is this?", ar: "أيّ رمز من القرآن هذا؟", tr: "Bu hangi Kur'an işareti?" } },
+    { key: "memory", hash: "#/gamestage/memory/", icon: "🧠", only3: true, src: true,
+      title: { nl: "Luister-memory", en: "Listen memory", ar: "ذاكرة الاستماع", tr: "Dinleme hafızası" },
+      sub: { nl: "Zoek bij elk geluid het vakje uit het boek", en: "Match each sound to its card", ar: "اختر البطاقة المناسبة لكل صوت", tr: "Her sese kartını bul" } },
+    { key: "zoek", hash: "#/gamestage/zoek/", icon: "🔍", only3: true, src: true, ruleOnly: true,
+      title: { nl: "Zoek de regel", en: "Find the rule", ar: "ابحث عن القاعدة", tr: "Kuralı bul" },
+      sub: { nl: "Tik alle vakjes met de regel", en: "Tap all cards with the rule", ar: "المس كل البطاقات التي فيها القاعدة", tr: "Kurala uyan tüm kartlara dokun" } },
+    { key: "vloot5", hash: "#/gamestage/vloot/", icon: "⛵", only3: true, src: true,
+      title: { nl: "Woordenvloot", en: "Word fleet", ar: "أسطول الكلمات", tr: "Kelime filosu" },
+      sub: { nl: "Hoor het woord en tik het bootje", en: "Hear the word and tap the boat", ar: "اسمع الكلمة والمس القارب", tr: "Kelimeyi duy ve tekneye dokun" } },
   ];
   const HEAD = { nl: "Kies een spelletje", en: "Pick a game", ar: "اختر لعبة", tr: "Bir oyun seç" };
   const GROUP_LABEL = { nl: "Jouw route", en: "Your path", ar: "مسارك", tr: "Yolun" };
@@ -111,7 +120,9 @@
     if (MG0) MG0.setWorld(wn >= 4 ? "echo" : wn === 3 ? "long" : wn === 2 ? "harakat" : "oasis"); // wereld 2/3 komen met ?w=2 / ?w=3, anders wereld 1
     activeWorld = wn;
     const harakat = !!(MG0 && MG0.isHarakat());
-    const list = GAMES.filter((g) => wn >= 5 ? !!(g.at && g.at[wn]) : wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
+    const WSRC = { 5: "mix5.1", 6: "noen.1", 7: "mix7.1", 8: "mix8.1", 9: "mix9.1" }, KT = window.KoranTiles;
+    const srcOk = (g) => { if (!g.src || !KT || !WSRC[wn]) return false; const p = KT.parse(WSRC[wn]); return g.ruleOnly ? !!KT.classes(p.src, p.rules) : KT.items(p.src, p.rules).length >= 4; };
+    const list = GAMES.filter((g) => wn >= 5 ? (g.src ? srcOk(g) : !!(g.at && g.at[wn])) : wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
     const back = wn === 9 ? "#/spel/wereld/quran_library" : wn === 8 ? "#/spel/wereld/sunmoon_isle" : wn === 7 ? "#/spel/wereld/star_sky" : wn === 6 ? "#/spel/wereld/forest_mist" : wn === 5 ? "#/spel/wereld/light_city" : wn === 4 ? "#/spel/wereld/echo_mountains" : wn === 3 ? "#/spel/wereld/river_long" : MG0 && MG0.isHarakat() ? "#/spel/wereld/flowers_valley" : D.RETURN_HASH;
     const l = GAMES[0].title[lang()] ? lang() : "nl";
     section.hidden = false; section.dataset.owner = "games";
@@ -135,7 +146,7 @@
               const pid = store.get("gp_active", null), MG = window.MiniGames;
               const open = !MG || !pid || MG.gameOpen(pid, g.key), need = MG ? MG.UNLOCKS[g.key] : 0;
               return open ? `
-              <a class="games-card" href="${(g.at && g.at[wn]) || g.hash}">
+              <a class="games-card" href="${g.src ? g.hash + WSRC[wn] : (g.at && g.at[wn]) || g.hash}">
                 <span class="games-icon">${g.icon}</span>
                 <span class="games-title">${g.title[l]}</span>
                 <span class="games-sub">${AF.fem(g.sub[l])}</span>

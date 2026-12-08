@@ -108,13 +108,18 @@
   }
   const rulesOf = () => sub.split("-")[0].split("_");
   // n opdrachten voor één soort; per opdracht de antwoordkeuzes
-  function missionsOf(k, n, rules, pi, pn) {
+  // de vakjes per regel voor één soort, met de filter op regels en het deel i van n (zie de uitleg bij game-data.js)
+  function poolsOf(k, rules, pi, pn) {
     let pools = POOLS[k](), keys = Object.keys(pools);
-    const full = pools;
-    const only = (rules || []).filter((x) => pools[x]);
+    const full = pools, only = (rules || []).filter((x) => pools[x]);
     if (only.length) { pools = Object.fromEntries(only.map((x) => [x, pools[x]])); keys = only; }
     // deel i van n: elke regel levert een eigen stuk van zijn vakjes, zodat elk niveau andere vakjes heeft
     if (pi && pn) pools = Object.fromEntries(keys.map((x) => [x, pools[x].slice(Math.floor((+pi - 1) * pools[x].length / +pn), Math.floor(+pi * pools[x].length / +pn))]));
+    return { pools, keys, full, only };
+  }
+  const parseRules = (str) => { const [r, pi, pn] = String(str || "1").split("-"); return { ids: r.split("_"), pi, pn }; };
+  function missionsOf(k, n, rules, pi, pn) {
+    const { pools, keys, full, only } = poolsOf(k, rules, pi, pn);
     const picked = shuffle(keys.flatMap((x) => shuffle(pools[x]).slice(0, Math.ceil(n / keys.length)))).slice(0, n);
     const all = CHOICES[k], base = only.length ? all.filter((c) => only.includes(c.id)) : all;
     return picked.filter((m) => m.audio !== undefined || m.show || m.crop || m.lesson).map((m) => {
@@ -231,6 +236,32 @@
     if (kind) teardown();
     setup(m[1], sb);
   }
+  // Voor de extra spellen (koran-spellen.js en vloot.js): dezelfde vakjes en regels als de vragen van een niveau.
+  // sub = "<soort>.<regels>", bijv. "woord.p26-1-2" of "mix5.1"; de soort is dan de bron van het niveau.
+  const RULEKINDS = ["noen", "haa", "lam", "wasl", "symbool"];
+  window.KoranTiles = {
+    parse(sub) { const i = String(sub).indexOf("."); return i < 0 ? { src: null, rules: sub } : { src: sub.slice(0, i), rules: sub.slice(i + 1) }; },
+    // [soort, regels]-paren van de bron (een mix bestaat uit meer soorten)
+    parts(src, rules) { return MIX[src] ? MIX[src].map(([x, r]) => [x, r || "1"]) : [[src, rules]]; },
+    // alle vakjes met opname (plat), of per regel (alleen soorten met regels)
+    items(src, rules) {
+      const out = [];
+      this.parts(src, rules).forEach(([k, r]) => { if (!POOLS[k]) return; const q = parseRules(r), { pools } = poolsOf(k, q.ids, q.pi, q.pn); Object.values(pools).forEach((arr) => arr.forEach((it) => { if (it.audio && it.lesson) out.push({ ...it, kind: k }); })); });
+      return out;
+    },
+    classes(src, rules) {
+      const part = this.parts(src, rules).find(([k]) => RULEKINDS.includes(k)); if (!part) return null;
+      const [k, r] = part, q = parseRules(r), { pools } = poolsOf(k, q.ids, q.pi, q.pn), out = {};
+      Object.entries(pools).forEach(([c, arr]) => { if (arr.length) out[c] = arr.map((it) => ({ ...it, kind: k })); });
+      return Object.keys(out).length >= 2 ? { kind: k, classes: out } : null;
+    },
+    choice(kind, id) { return (CHOICES[kind] || []).find((c) => c.id === id) || null; },
+    crop(it, maxvw, full) {
+      const p = window.BOOK.pages.find((x) => x.n === it.lesson), t = it.crop || (p && p.tiles.find((x) => x.id === `p${it.lesson}_${pad(it.k)}`));
+      return p && t ? cropEl(p, t, maxvw, full) : "";
+    },
+    back(src, rules) { const f = levelFor(src, rules); if (!f) return "#/spel/kaart"; return `#/spel/niveau/${f.w.id}/${f.lv.n}`; },
+  };
   window.addEventListener("hashchange", route);
   route();
 })();
