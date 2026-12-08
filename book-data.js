@@ -208,7 +208,7 @@ window.BOOK = {
       { id: "p10_29", x: 0.2847, y: 0.8514, w: 0.1269, h: 0.0906 },
       { id: "p10_30", x: 0.1338, y: 0.8514, w: 0.1304, h: 0.0906 },
     ] },
-    { n: 11, title: "حركة الكسرة", nl: "Kasra", en: "Kasra", image: "pages/p-11.jpg", tiles: [
+    { n: 11, title: "حركة الكسرة", nl: "Kasra", en: "Kasra", image: "pages/p-11.jpg", video: "assets/video/les-07.mp4", tiles: [
       { id: "p11_01", x: 0.7307, y: 0.2585, w: 0.1286, h: 0.0966 },
       { id: "p11_02", x: 0.5832, y: 0.2585, w: 0.1269, h: 0.0966 },
       { id: "p11_03", x: 0.4391, y: 0.2585, w: 0.1252, h: 0.0966 },
