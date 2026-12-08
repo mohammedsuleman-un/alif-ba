@@ -217,15 +217,15 @@
     geo.carW = Math.min(laneW * 0.86, H * 0.36); geo.carH = geo.carW * 0.818;
     geo.yCar = H - geo.carH * 0.58 - Math.max(8, H * 0.025);
     geo.yHit = geo.yCar - geo.carH * 0.55;
-    geo.cardW = Math.min(laneW * 0.9, H * 0.32); geo.cardH = geo.cardW * 0.88;
-    geo.yCardC = geo.Vy + (geo.yHit - geo.Vy) * 0.36;   // kaarten staan vast, op deze hoogte en in deze grootte
-    geo.cardU = Math.min(0.85, 0.74 * (2 / 3) * hwL(geo.yCardC) / geo.cardW);
+    geo.cardW = Math.min(laneW * 0.9, H * 0.32); geo.cardH = geo.cardW * 1.0;
+    geo.yCardC = geo.Vy + (geo.yHit - geo.Vy) * 0.42;   // kaarten staan vast, op deze hoogte en in deze grootte
+    geo.cardU = Math.min(0.85, 0.8 * (2 / 3) * hwL(geo.yCardC) / geo.cardW);
     geo.yEnd = geo.yCardC + geo.cardH * geo.cardU * 0.5 + geo.carH * ((geo.yCardC - geo.Vy) / (geo.yCar - geo.Vy)) * 0.12;
     const bg = $("auBg"); bg.style.width = (IMG_W * s) + "px"; bg.style.height = (IMG_H * s) + "px"; bg.style.left = ox + "px"; bg.style.top = oy + "px";
     dpr = Math.min(2, window.devicePixelRatio || 1);
     const car = $("auCar"); geo.imgW = geo.carW * 1536 / 923; geo.imgH = geo.imgW * 1024 / 1536; car.style.width = geo.imgW + "px"; car.style.height = geo.imgH + "px";
     const hits = $("auHits"); hits.style.setProperty("--y", geo.yCar + "px");
-    cards.forEach((c) => { c.el.style.width = geo.cardW + "px"; c.el.style.height = geo.cardH + "px"; c.el.style.fontSize = Math.round(geo.cardH * 0.7) + "px"; });
+    cards.forEach((c) => { c.el.style.width = geo.cardW + "px"; c.el.style.height = geo.cardH + "px"; c.el.style.fontSize = Math.round(geo.cardH * 0.6) + "px"; });
     const cv = $("auRoad"); dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px";
     carYc = geo.yCar; carX = laneX(carLane, geo.yCar);
     setCards(geo.cardU);
@@ -343,7 +343,7 @@
     m.cards.forEach((l, i) => {
       const el = document.createElement("div"); el.className = "au-card"; el.lang = "ar"; el.dir = "rtl";
       el.innerHTML = `<span class="au-card-l">${l}</span><i class="au-gloss"></i>`;
-      el.style.width = geo.cardW + "px"; el.style.height = geo.cardH + "px"; el.style.fontSize = Math.round(geo.cardH * 0.7) + "px";
+      el.style.width = geo.cardW + "px"; el.style.height = geo.cardH + "px"; el.style.fontSize = Math.round(geo.cardH * 0.6) + "px";
       host.appendChild(el); cards.push({ el, lane: i, letter: l });
     });
     setCards(geo.cardU);

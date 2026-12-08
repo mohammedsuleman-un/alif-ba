@@ -531,7 +531,7 @@ html[dir="rtl"] .chase-head .g-icon-btn svg { transform: scaleX(-1); }
 .au-road { position: absolute; left: 0; top: 0; pointer-events: none; }
 .au-props, .au-cards, .au-fx { position: absolute; inset: 0; pointer-events: none; }
 .au-prop { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .25)); }
-.au-card { position: absolute; left: 0; top: 0; display: grid; place-items: center; border-radius: 24%; border: 5px solid transparent; background: linear-gradient(165deg, #3fb36e 0%, #1f8049 45%, #0f5a31 100%) padding-box, linear-gradient(160deg, #fff0b0, #e0a82c 45%, #fff0b0 60%, #b9801a) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -8px 14px rgba(0, 40, 20, .45), 0 9px 0 #0b3f22, 0 16px 16px rgba(0, 0, 0, .38); color: #fff; font-family: "Amiri", serif; font-weight: 700; will-change: transform, opacity; transform-origin: 50% 50%; overflow: hidden; }
+.au-card { position: absolute; left: 0; top: 0; display: grid; place-items: center; border-radius: 24%; border: 5px solid transparent; background: linear-gradient(165deg, #3fb36e 0%, #1f8049 45%, #0f5a31 100%) padding-box, linear-gradient(160deg, #fff0b0, #e0a82c 45%, #fff0b0 60%, #b9801a) border-box; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -8px 14px rgba(0, 40, 20, .45), 0 9px 0 #0b3f22, 0 16px 16px rgba(0, 0, 0, .38); color: #fff; font-family: "Amiri", serif; font-weight: 700; will-change: transform, opacity; transform-origin: 50% 50%; }
 .au-gloss { position: absolute; left: 8%; right: 8%; top: 4%; height: 38%; border-radius: 50% 50% 60% 60% / 80% 80% 40% 40%; background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0)); pointer-events: none; }
 .au-clouds { position: absolute; left: 0; right: 0; top: 0; height: 34%; overflow: hidden; pointer-events: none; }
 .au-clouds i { position: absolute; left: -30%; width: 22%; height: 7%; border-radius: 50px; background: rgba(255, 255, 255, .85); filter: blur(1.5px); box-shadow: 30px -10px 0 6px rgba(255, 255, 255, .85), -26px -4px 0 2px rgba(255, 255, 255, .8); animation: auCloud 60s linear infinite; opacity: .8; }
@@ -545,7 +545,7 @@ html[dir="rtl"] .chase-head .g-icon-btn svg { transform: scaleX(-1); }
 .au-finish { position: absolute; left: 50%; top: 38%; z-index: 46; font-size: 120px; transform: translate(-50%, -50%); animation: auFin 1.4s cubic-bezier(.2, 1.4, .4, 1) both; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .4)); }
 @keyframes auFin { 0% { transform: translate(-50%, -50%) scale(0) rotate(-30deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(0); } }
 html.au-active #testBar { display: none !important; }
-.au-card-l { line-height: 1.55; text-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.au-card-l { position: relative; z-index: 1; line-height: 1.45; padding-top: .06em; white-space: nowrap; text-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
 .au-card.is-help { box-shadow: 0 0 0 6px rgba(255, 213, 74, .95), 0 0 30px rgba(255, 213, 74, .95), 0 8px 0 #135a30; }
 .au-card.is-wrong { background: linear-gradient(180deg, #d9534f, #a8322e); border-color: #ffd1c9; }
 .au-card.is-caught { filter: brightness(1.4); }
