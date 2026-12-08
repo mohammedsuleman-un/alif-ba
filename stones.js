@@ -109,7 +109,7 @@
     if (!m) return Promise.resolve();
     if (btn) { btn.disabled = true; btn.classList.add("is-playing"); }
     const done = () => { if (btn) { btn.disabled = false; btn.classList.remove("is-playing"); } };
-    return window.AudioManager.playInstruction("find-letter").then((ok) => (ok === false ? false : letterAudio(m.target))).then(done, done);
+    return MG.intro().then((ok) => (ok === false ? false : letterAudio(m.target))).then(done, done);
   }
 
   // ---------- Layout: rij 0 ligt vlak bij de oever onderaan, de laatste rij vlak bij de overkant ----------

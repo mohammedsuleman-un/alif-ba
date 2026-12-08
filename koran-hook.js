@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const MG = window.MiniGames;
-  const RE = /^#\/gamestage\/(bubbles|harbor|stones|slingshot|photographer|diver)\/([\w]+\.[\w.-]+)/;
+  const RE = /^#\/gamestage\/(bubbles|harbor|stones|slingshot|photographer|diver|bridge)\/([\w]+\.[\w.-]+)/;
   const KT = () => window.KoranTiles;
   const sub = () => { const m = location.hash.match(RE); return m ? m[2] : null; };
   const tiles = new Map(); // sleutel "t:<les>:<k>" -> vakje
@@ -32,6 +32,17 @@
   MG.banner = (field, o) => bn(field, isTile(o.letter) ? { ...o, letter: html(o.letter, 24) } : o);
   MG.currentLevel = ((cl) => (pid) => (sub() ? 0 : cl(pid)))(MG.currentLevel);
 
+  // De gesproken opdracht ("Kun jij de juiste letter/het juiste woord vinden?") klinkt alleen aan het begin van het spel,
+  // niet bij elke ronde of elke keer luisteren. Vakjes uit het boek: "find-word" (opname volgt via ElevenLabs; ontbreekt het bestand, dan gewoon verder).
+  let introHash = null;
+  window.addEventListener("hashchange", () => { if (location.hash !== introHash) introHash = null; });
+  MG.intro = () => {
+    const h = location.hash; if (introHash === h) return Promise.resolve(true);
+    introHash = h;
+    const word = !!sub(), AM = window.AudioManager;
+    return AM.playInstruction(word ? "find-word" : "find-letter").then((ok) => (ok === false && word && AM.lastError === "not-found" ? true : ok));
+  };
+
   // Phaser-spellen: een vakje als afbeelding (uitsnede van de bladzijde) in plaats van tekst
   const imgs = new Map();
   const pageImg = (src) => { let i = imgs.get(src); if (!i) { i = new Image(); i.src = src; imgs.set(src, i); } return i; };
@@ -55,5 +66,13 @@
     return cont;
   };
 
-  window.KoranHook = { sub, html, isTile, item, load };
+  // Letterbrug: rijen vakjes in de volgorde van de bladzijde (rechts naar links); per rij minstens 4 vakjes
+  function runs(s) {
+    if (!KT()) return [];
+    const p = KT().parse(s), by = new Map();
+    KT().items(p.src, p.rules).forEach((it) => { const g = `${it.kind}:${it.lesson}`; if (!by.has(g)) by.set(g, []); by.get(g).push(it); });
+    return [...by.values()].map((a) => a.sort((x, y) => x.k - y.k).map((it) => `t:${it.lesson}:${it.k}`)).filter((a) => a.length >= 4);
+  }
+
+  window.KoranHook = { runs, sub, html, isTile, item, load };
 })();

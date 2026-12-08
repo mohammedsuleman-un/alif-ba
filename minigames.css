@@ -631,3 +631,5 @@ html.au-active #testBar { display: none !important; }
 .bb-bubble .kt-tile, .st-stone .kt-tile, .hb-sign .kt-tile, .bb-flag .kt-tile { width: 100% !important; max-height: 100%; }
 .bb-flag:has(.kt-tile) { overflow: hidden; }
 .fb-letter .kt-tile { width: min(46vw, 260px) !important; }
+.br-plank > span:has(.kt-tile) { display: block; width: 84%; margin: 0 auto; }
+.br-plank .kt-tile { width: 100% !important; max-height: 100%; }

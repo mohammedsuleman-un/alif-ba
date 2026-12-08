@@ -9,9 +9,11 @@
 (() => {
   "use strict";
 
-  const ROUTE = /^#\/gamestage\/bridge(\/(\w+))?/;
+  const ROUTE = /^#\/gamestage\/bridge(\/([\w.-]+))?/;
   const DEBUG = location.hostname === "localhost";
   const $ = (id) => document.getElementById(id);
+  const KH = window.KoranHook;
+  let curSub = null;
   const D = window.MiniCore;
   const MG = window.MiniGames;
   const { store, dir, lang, recordAttempt } = D;
@@ -86,7 +88,21 @@
       return { seq, gaps, word: w.word, tray: shuffle([...needed, extra]) };
     });
   }
+  // Wereld 5 t/m 9: de brug heeft planken met vakjes uit het boek, in de volgorde van de bladzijde; het kind zet de ontbrekende vakjes terug
+  function buildTileMissions() {
+    const all = KH.load(), runs = shuffle(KH.runs(KH.sub())), specs = [{ len: 4, gaps: 1 }, { len: 5, gaps: 1 }, { len: 5, gaps: 2 }];
+    return specs.map((sp, n) => {
+      const run = runs[n % runs.length], len = Math.min(sp.len, run.length), st = Math.floor(Math.random() * (run.length - len + 1));
+      const seq = run.slice(st, st + len);
+      const cand = shuffle(seq.map((_, i) => i).filter((i) => i > 0)), gaps = [];
+      cand.forEach((i) => { if (gaps.length < sp.gaps && gaps.every((g) => Math.abs(g - i) > 1)) gaps.push(i); });
+      gaps.sort((a, b) => a - b);
+      const needed = gaps.map((i) => seq[i]), extra = shuffle(all.filter((k) => !seq.includes(k)))[0];
+      return { seq, gaps, tray: shuffle([...needed, extra]) };
+    });
+  }
   function buildMissions() {
+    if (KH && KH.sub()) return buildTileMissions();
     if ((MG.isLong() || MG.isEcho()) && window.GAME && (window.GAME.longVowels || window.GAME.echoWords)) return buildLongMissions();
     if (MG.isHarakat() && window.GAME && window.GAME.harakat) return buildHarakatMissions();
     const group = MG.group(MG.currentLevel(profileId));
@@ -148,6 +164,7 @@
   // ---------- DOM ----------
   function renderChrome() {
     const tt = Object.assign({}, tx(), MG.isLong() || MG.isEcho() ? AF.deep(WORD_TXT[lang()] || WORD_TXT.nl) : {}); // wereld 3: woorden bouwen
+    if (KH && KH.sub()) { const T = { nl: ["Maak de rij af", "Zet de ontbrekende vakjes op de brug. Het boek loopt van rechts naar links."], en: ["Complete the row", "Put the missing cards on the bridge. The book runs from right to left."], ar: ["أكمل الصف", "ضع البطاقات الناقصة على الجسر."], tr: ["Sırayı tamamla", "Eksik kartları köprüye koy."] }[lang()] || []; if (T[0]) { tt.instr = T[0]; tt.hint = T[1]; } }
     $("gamestage").innerHTML = `
       <div class="chase-screen">
         <header class="chase-head">
@@ -220,9 +237,9 @@
     row.innerHTML = m.seq.map((l, i) => {
       const gap = m.gaps.includes(i), v = slots[i];
       if (gap && !v) return `<button class="br-plank br-gap" data-i="${i}" aria-label="gap">+</button>`;
-      return `<button class="br-plank ${gap ? "br-placed" : "br-fixed"}" data-i="${i}" ${gap ? "" : "tabindex=-1"}><span lang="ar">${v}</span></button>`;
+      return `<button class="br-plank ${gap ? "br-placed" : "br-fixed"}" data-i="${i}" ${gap ? "" : "tabindex=-1"}><span lang="ar">${KH ? KH.html(v, 11) : v}</span></button>`;
     }).join("");
-    trayEl.innerHTML = tray.map((t) => `<button class="br-plank br-tray-plank ${t.used ? "is-used" : ""} ${selected === t.id ? "is-selected" : ""}" data-id="${t.id}"><span lang="ar">${t.letter}</span></button>`).join("");
+    trayEl.innerHTML = tray.map((t) => `<button class="br-plank br-tray-plank ${t.used ? "is-used" : ""} ${selected === t.id ? "is-selected" : ""}" data-id="${t.id}"><span lang="ar">${KH ? KH.html(t.letter, 11) : t.letter}</span></button>`).join("");
     row.querySelectorAll(".br-gap").forEach((b) => { b.onclick = () => onGap(+b.dataset.i); });
     row.querySelectorAll(".br-placed").forEach((b) => { b.onclick = () => removePlank(+b.dataset.i); });
     trayEl.querySelectorAll(".br-tray-plank:not(.is-used)").forEach((b) => bindDrag(b, +b.dataset.id));
@@ -471,7 +488,7 @@
 
   function complete() {
     MG.finish($("brOverlay"), {
-      pid: profileId, level: MG.currentLevel(profileId), plain: MG.isEcho(), stars: solved.filter((s) => !s.helped).length,
+      pid: profileId, level: MG.currentLevel(profileId), plain: MG.isEcho() || !!(KH && KH.sub()), stars: solved.filter((s) => !s.helped).length,
       onAgain: () => { missions = buildMissions(); missionIdx = 0; solved = []; updateDots(); startMission(); },
       onBack: () => { location.hash = MG.returnHash(); },
     });
@@ -482,10 +499,12 @@
   function route() {
     const h = location.hash;
     if (!ROUTE.test(h)) { if (active) teardown(); return; }
-    if (active) return;
+    if (active && (KH ? KH.sub() : null) === curSub) return;
+    if (active) teardown();
+    curSub = KH ? KH.sub() : null;
     setup();
   }
   window.addEventListener("hashchange", route);
-  route();
+  if (document.readyState === "complete") route(); else window.addEventListener("load", route);
   if (DEBUG) window.Bridge = { get missions() { return missions; }, get slots() { return slots; }, get tray() { return tray; } };
 })();

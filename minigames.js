@@ -114,6 +114,9 @@
     { key: "diver5", hash: "#/gamestage/diver/", icon: "🤿", only3: true, src: true,
       title: { nl: "Parelduiker", en: "Pearl Diver", ar: "غوّاص اللؤلؤ", tr: "İnci Dalgıcı" },
       sub: { nl: "Duik naar het goede vakje", en: "Dive for the right card", ar: "اغطس نحو البطاقة الصحيحة", tr: "Doğru karta dal" } },
+    { key: "bridge5", hash: "#/gamestage/bridge/", icon: "🌉", only3: true, src: true, runs: true,
+      title: { nl: "Letterbrug", en: "Letter Bridge", ar: "جسر الحروف", tr: "Harf Köprüsü" },
+      sub: { nl: "Zet de ontbrekende vakjes op de brug", en: "Put the missing cards on the bridge", ar: "ضع البطاقات الناقصة على الجسر", tr: "Eksik kartları köprüye koy" } },
   ];
   const HEAD = { nl: "Kies een spelletje", en: "Pick a game", ar: "اختر لعبة", tr: "Bir oyun seç" };
   const GROUP_LABEL = { nl: "Jouw route", en: "Your path", ar: "مسارك", tr: "Yolun" };
@@ -139,7 +142,7 @@
     activeWorld = wn;
     const harakat = !!(MG0 && MG0.isHarakat());
     const WSRC = { 5: "mix5.1", 6: "noen.1", 7: "mix7.1", 8: "mix8.1", 9: "mix9.1" }, KT = window.KoranTiles;
-    const srcOk = (g) => { if (!g.src || !KT || !WSRC[wn]) return false; const p = KT.parse(WSRC[wn]); return g.ruleOnly ? !!KT.classes(p.src, p.rules) : KT.items(p.src, p.rules).length >= 4; };
+    const srcOk = (g) => { if (!g.src || !KT || !WSRC[wn]) return false; const p = KT.parse(WSRC[wn]); if (g.runs) return !!(window.KoranHook && window.KoranHook.runs(WSRC[wn]).length); return g.ruleOnly ? !!KT.classes(p.src, p.rules) : KT.items(p.src, p.rules).length >= 4; };
     const list = GAMES.filter((g) => wn >= 5 ? (g.src ? srcOk(g) : !!(g.at && g.at[wn])) : wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
     const back = wn === 9 ? "#/spel/wereld/quran_library" : wn === 8 ? "#/spel/wereld/sunmoon_isle" : wn === 7 ? "#/spel/wereld/star_sky" : wn === 6 ? "#/spel/wereld/forest_mist" : wn === 5 ? "#/spel/wereld/light_city" : wn === 4 ? "#/spel/wereld/echo_mountains" : wn === 3 ? "#/spel/wereld/river_long" : MG0 && MG0.isHarakat() ? "#/spel/wereld/flowers_valley" : D.RETURN_HASH;
     const l = GAMES[0].title[lang()] ? lang() : "nl";
