@@ -52,7 +52,7 @@ window.BOOK = {
       { id: "p05_31", x: 0.2041, y: 0.8563, w: 0.1081, h: 0.0809 },
       { id: "p05_32", x: 0.0806, y: 0.8563, w: 0.1081, h: 0.0809 },
     ] },
-    { n: 6, title: "شكل الحروف في أول الكلمة", nl: "Letters aan het begin van een woord", en: "Letters at the beginning of a word", image: "pages/p-06.jpg", tiles: [
+    { n: 6, title: "شكل الحروف في أول الكلمة", nl: "Letters aan het begin van een woord", en: "Letters at the beginning of a word", image: "pages/p-06.jpg", video: "assets/video/les-02.mp4", tiles: [
       { id: "p06_01", x: 0.7307, y: 0.2621, w: 0.1338, h: 0.1002 },
       { id: "p06_02", x: 0.5815, y: 0.2621, w: 0.1304, h: 0.1002 },
       { id: "p06_03", x: 0.4322, y: 0.2621, w: 0.1286, h: 0.1002 },
