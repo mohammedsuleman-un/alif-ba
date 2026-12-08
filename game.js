@@ -780,7 +780,7 @@
   }
 
   // Wereld 1 heeft per level een keuzescherm met spelletjes; wereld 2 en verder gaat direct naar de vragen.
-  const levelHref = (world, n) => `#/spel/niveau/${world.id}/${n}`; // keuzescherm: de vragen of een van de spelletjes
+  const levelHref = (world, n) => { const lv = world.levels.find((l) => l.n === +n); return lv && lv.game ? `#/gamestage/${lv.game}/1` : `#/spel/niveau/${world.id}/${n}`; }; // keuzescherm: de vragen of een van de spelletjes
 
   function renderMap(worldId) {
     const t = GT();
@@ -792,7 +792,8 @@
     const totalStars = Object.values(state.levels).reduce((s, l) => s + (l.stars || 0), 0);
     const cpId = `${world.id}_cp5`;
     const cpClaimed = (state.checkpoints || []).includes(cpId);
-    const cpUnlocked = !!state.levels[levelId(world, levels[4])];
+    const cpUnlocked = !!levels[4] && !!state.levels[levelId(world, levels[4])];
+    if (world.hub) return renderHubMap(world, levels, doneCount, totalStars, t);
 
     if (WIDE_MAPS[world.id] && WIDE_MAPS[world.id].path.length === levels.length) {
       return renderWideMap(world, levels, doneCount, currentIdx, totalStars, cpId, cpClaimed, cpUnlocked, t);
@@ -915,6 +916,31 @@
   }
 
   // ---------- WorldMapStage: camera/viewport-weergave voor de brede kaarten ----------
+  // Wereld zonder getekende kaart en zonder letterniveaus (Lichtstad): een rij opdrachtkaarten, elk met een eigen spel.
+  function renderHubMap(world, levels, doneCount, totalStars, t) {
+    const L = { nl: "Opdracht", en: "Task", ar: "مهمة", tr: "Görev" }[glang()] || "Opdracht";
+    scr.map.innerHTML = `
+      <div class="g-map-head g-theme-${world.theme}">
+        <button id="gSwitchProfile" class="g-icon-btn" aria-label="${t.switchProfile}">${activeProfile.avatar}</button>
+        <div class="g-map-title">
+          <span class="g-map-ar" lang="ar" dir="rtl">${world.title.ar}</span>
+          <span class="g-map-sub">${gsub(world.subtitle)}</span>
+        </div>
+        <div class="g-stats"><span>${t.levelsProgress(doneCount, levels.length)}</span><span>⭐ ${totalStars} · 🪙 ${state.coins}</span></div>
+        <a href="#/spel/kaart" class="g-icon-btn" aria-label="Kaart">🗺️</a>
+        <a href="#/spel/kledingkast" class="g-icon-btn" aria-label="${t.openWardrobe}">👕</a>
+      </div>
+      <div class="lh-wrap" style="padding:16px">
+        <div class="lh-grid" style="grid-template-columns:1fr">${levels.map((lv, i) => {
+          const open = isLevelUnlocked(world, i), stars = levelStars(world, lv);
+          return open
+            ? `<a class="lh-card" href="${levelHref(world, lv.n)}" style="flex-direction:row;gap:14px;text-align:start"><span class="lh-icon">${lv.icon}</span><span><b>${L} ${lv.n}: ${gsub(lv.title)}</b><small style="display:block">${gsub(lv.sub)}</small></span><span class="lh-stars" style="margin-inline-start:auto">${stars ? "★".repeat(stars) + "☆".repeat(3 - stars) : ""}</span></a>`
+            : `<div class="lh-card is-locked" style="flex-direction:row;gap:14px;text-align:start"><span class="lh-icon">🔒</span><span><b>${L} ${lv.n}: ${gsub(lv.title)}</b></span></div>`;
+        }).join("")}</div>
+      </div>`;
+    $("gSwitchProfile").onclick = () => gohash("#/spel");
+  }
+
   function renderWideMap(world, levels, doneCount, currentIdx, totalStars, cpId, cpClaimed, cpUnlocked, t) {
     const map = WIDE_MAPS[world.id];
     const pts = levels.map((lv, i) => ({ ...map.path[i], lv, i }));

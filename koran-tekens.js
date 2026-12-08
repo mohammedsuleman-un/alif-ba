@@ -52,6 +52,7 @@
     haa: ["Welk teken komt na de haa?", "Luister naar de haa en kies de kleine waaw of de kleine yaa."],
     lam: ["Maan-lam of zon-lam?", "Luister: hoor je de lam van ال, of niet?"],
   };
+  const BACK = "#/spel/wereld/light_city"; // terug naar de wereld (Lichtstad)
   const ROUTE = /^#\/gamestage\/(noen|haa|lam)(\/\w+)?/;
 
   // het vakje uit het boek, uitgesneden uit de pagina-afbeelding
@@ -99,10 +100,22 @@
         <div class="sling-hint">${TXT[k][1]}</div>
         <div class="chase-overlay" id="ktOverlay" hidden></div>
       </div>`;
-    $("ktBack").onclick = () => { location.hash = MG.returnHash(); };
+    $("ktBack").onclick = () => { location.hash = BACK; };
     $("ktReplay").onclick = play; $("ktPrompt").onclick = play; $("ktHelp").onclick = () => help();
     section.querySelectorAll(".kt-choice").forEach((b) => (b.onclick = () => pick(b)));
     restart();
+  }
+  // Lichtstad (wereld 5): een uitgespeeld spel telt als gehaald niveau. Sterren: 3 = bijna foutloos, 2 = redelijk, 1 = gehaald.
+  function markLevel(k, good) {
+    const w = window.GAME.worlds.find((x) => x.id === "light_city"), lv = w && w.levels.find((l) => l.game === k);
+    if (!lv) return;
+    const key = `gp_state_${profileId}`, s = store.get(key, null) || { xp: 0, coins: 0, mastery: {}, levels: {}, badges: [], lastActivity: null };
+    s.levels = s.levels || {};
+    const id = `${w.id}_l${lv.n}`, old = s.levels[id] || {}, stars = good >= missions.length - 1 ? 3 : good >= missions.length / 2 ? 2 : 1;
+    s.levels[id] = { ...old, stars: Math.max(old.stars || 0, stars), attempts: (old.attempts || 0) + 1 };
+    if (w.levels.every((l) => s.levels[`${w.id}_l${l.n}`]) && w.badge) { s.badges = s.badges || []; if (!s.badges.includes(w.badge)) s.badges.push(w.badge); }
+    s.lastActivity = Date.now();
+    store.set(key, s);
   }
   function restart() { missions = buildMissions(kind); mi = 0; solved = []; dots(); start(); }
   function dots() { const el = $("ktDots"); if (el) el.innerHTML = missions.map((_, i) => `<i class="${i < solved.length ? "done" : ""}"></i>`).join(""); }
@@ -130,7 +143,7 @@
     solved.push({ helped, wrong }); dots();
     await MG.wait(350); if (my !== epoch) return;
     await play(); await MG.wait(1600); if (my !== epoch) return;
-    if (mi + 1 >= missions.length) MG.finish($("ktOverlay"), { pid: profileId, level: 0, plain: true, stars: solved.filter((s) => !s.helped && !s.wrong).length, onAgain: () => { $("ktOverlay").hidden = true; restart(); }, onBack: () => { location.hash = MG.returnHash(); } });
+    if (mi + 1 >= missions.length) { markLevel(kind, solved.filter((x) => !x.helped && !x.wrong).length); MG.finish($("ktOverlay"), { pid: profileId, level: 0, plain: true, stars: solved.filter((s) => !s.helped && !s.wrong).length, onAgain: () => { $("ktOverlay").hidden = true; restart(); }, onBack: () => { location.hash = BACK; } }); }
     else { mi++; start(); }
   }
   function help(auto) {

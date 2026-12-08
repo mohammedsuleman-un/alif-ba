@@ -75,8 +75,8 @@ window.GAME.chapters = [
   { n: 4, id: "ch4", theme: "mountains", icon: "⛰️", stage: 2, areas: [], pos: { x: .337, y: .50 }, c: ["#b9a6e8", "#7a5fc0"],
     title: { ar: "الشدة والتنوين", nl: "Shadda en tanwien", en: "Shadda & tanween", tr: "Şedde ve tenvin" },
     land: { ar: "جبال الصدى", nl: "Echo-bergen", en: "Echo mountains", tr: "Yankı dağları" } },
-  { n: 5, id: "ch5", theme: "light", icon: "🕌", stage: 2, areas: [], pos: { x: .508, y: .50 }, c: ["#ffe08a", "#e0a02a"],
-    title: { ar: "هاء الضمير ولفظ الجلالة", nl: "Ha van het voornaamwoord en Allah", en: "Pronoun ha & the name Allah", tr: "Zamir ha ve Allah lafzı" },
+  { n: 5, id: "ch5", theme: "light", icon: "🕌", stage: 2, areas: ["light_city"], pos: { x: .508, y: .50 }, c: ["#ffe08a", "#e0a02a"],
+    title: { ar: "أحكام القراءة", nl: "Regels van het lezen", en: "Rules of reading", tr: "Okuma kuralları" },
     land: { ar: "مدينة النور", nl: "Lichtstad", en: "City of light", tr: "Nur şehri" } },
   { n: 6, id: "ch6", theme: "forest", icon: "🌲", stage: 2, areas: [], pos: { x: .684, y: .50 }, c: ["#6fb99a", "#2f7a62"],
     title: { ar: "أحكام النون الساكنة والتنوين", nl: "Regels van noen sakin en tanwien", en: "Noon sakin & tanween rules", tr: "Nun sakin ve tenvin hükümleri" },
@@ -369,4 +369,29 @@ window.GAME.chapters = [
   G.badges.echo_master = { icon: "⛰️", ar: "بطل الصدى", nl: "Meester van de echo-bergen", en: "Echo mountains master", tr: "Yankı dağları ustası" };
   const ch4 = G.chapters.find((c) => c.id === "ch4");
   if (ch4) ch4.areas = ["echo_mountains"];
+})();
+
+// ---------- Wereld 5: Lichtstad (regels van het lezen) ----------
+// Geen letterniveaus maar drie opdrachten, elk met een eigen spel uit koran-tekens.js: noenregels, de haa met kleine waaw/yaa,
+// maan- en zon-lam. Een niveau telt als gehaald als het spel is uitgespeeld (koran-tekens.js zet dat in de voortgang).
+// LET OP: de indeling per vakje in die spellen moet nog door een docent worden nagekeken.
+(() => {
+  const G = window.GAME;
+  const T = (ar, nl, en, tr) => ({ ar, nl, en, tr });
+  const lvl = (n, game, icon, title, sub) => ({ n, letters: [], review: [], types: [], count: 8, game, icon, title, sub });
+  G.worlds.push({
+    id: "light_city", theme: "light", requires: "echo_mountains", hub: true,
+    title: T("مدينة النور", "Lichtstad", "City of light", "Nur şehri"),
+    subtitle: T("أحكام القراءة", "Regels van het lezen", "Rules of reading", "Okuma kuralları"),
+    letters: [], badge: "light_master",
+    levels: [
+      lvl(1, "noen", "🌫️", T("أحكام النون الساكنة والتنوين", "Noenregels", "Noon rules", "Nun kuralları"),
+        T("إظهار، إدغام، إخفاء، إقلاب", "Izhaar, idghaam, ikhfaa en iqlaab", "Izhar, idgham, ikhfa and iqlab", "İzhar, idğam, ihfa ve iklab")),
+      lvl(2, "haa", "🕌", T("هاء الضمير", "De haa", "The pronoun ha", "Zamir ha"),
+        T("واو صغيرة أم ياء صغيرة؟", "Kleine waaw of kleine yaa?", "Small waw or small ya?", "Küçük vav mı küçük ye mi?")),
+      lvl(3, "lam", "🌙", T("اللام القمرية والشمسية", "Maan- en zon-lam", "Moon and sun lam", "Kameri ve şemsi lam"),
+        T("هل تسمع اللام؟", "Hoor je de lam of niet?", "Do you hear the lam?", "Lam'ı duyuyor musun?")),
+    ],
+  });
+  G.badges.light_master = { icon: "🕌", ar: "بطل مدينة النور", nl: "Meester van de Lichtstad", en: "City of light master", tr: "Nur şehri ustası" };
 })();
