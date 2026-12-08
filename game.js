@@ -700,13 +700,13 @@
         { x: 0.4153, y: 0.4434 }, { x: 0.3288, y: 0.3535 }, { x: 0.4336, y: 0.2305 },
       ],
     },
-    // Wereld 7 (Sterrenhemel): de zeven gouden sokkels, van de kamelen links via de bruggen naar de poort rechts en dan naar het kasteel.
+    // Wereld 7 (Sterrenhemel): de zeven gouden sokkels, van het kasteel bovenaan naar de kamelen links, via de bruggen naar de poort rechts.
     star_sky: {
       bg: "assets/worlds/stars/map-wide.jpg",
       w: 1536, h: 1024,
       path: [
-        { x: 0.3581, y: 0.4590 }, { x: 0.3275, y: 0.5176 }, { x: 0.3932, y: 0.5693 }, { x: 0.6471, y: 0.6738 },
-        { x: 0.7767, y: 0.6563 }, { x: 0.8529, y: 0.5840 }, { x: 0.5566, y: 0.3887 },
+        { x: 0.5566, y: 0.3887 }, { x: 0.3581, y: 0.4590 }, { x: 0.3275, y: 0.5176 }, { x: 0.3932, y: 0.5693 },
+        { x: 0.6471, y: 0.6738 }, { x: 0.7767, y: 0.6563 }, { x: 0.8529, y: 0.5840 },
       ],
     },
     // Wereld 8 (Zon- en maaneiland): de negen gouden sokkels, van links naar beneden, rechts omhoog en naar het paleis.
