@@ -164,7 +164,13 @@
     // Slanke balk op één regel, zodat de vraag/het spel eronder in beeld blijft (volledige uitleg staat in de tooltip).
     const SHORT = { nl: ["Voorbeeld", "← Beheer"], en: ["Preview", "← Admin"], ar: ["معاينة", "← الإدارة"], tr: ["Önizleme", "← Yönetim"] }[store.get("lang", "nl")] || ["Voorbeeld", "← Beheer"];
     bar.title = T.pvBar;
-    bar.innerHTML = `<span>🧑‍🏫 ${SHORT[0]}</span><a href="${new URL("beheer/", location.href).pathname}" title="${T.pvBack}">${SHORT[1]}</a>`;
+    // Docent: wissel het personage tussen jongen en meisje (alleen zodra er al een personage is).
+    const A = account(), cfg = window.Character && A ? window.Character.getConfig(A.pid) : null;
+    const SW = { nl: ["Jongen", "Meisje"], en: ["Boy", "Girl"], ar: ["ولد", "بنت"], tr: ["Erkek", "Kız"] }[store.get("lang", "nl")] || ["Jongen", "Meisje"];
+    const swapBtn = cfg ? `<button type="button" id="pvSwap" title="${cfg.type === "girl" ? SW[0] : SW[1]}">${cfg.type === "girl" ? "👦 " + SW[0] : "👧 " + SW[1]}</button>` : "";
+    bar.innerHTML = `<span>🧑‍🏫 ${SHORT[0]}</span>${swapBtn}<a href="${new URL("beheer/", location.href).pathname}" title="${T.pvBack}">${SHORT[1]}</a>`;
+    const sw = document.getElementById("pvSwap");
+    if (sw) sw.onclick = () => { window.Character.createConfig(A.pid, cfg.type === "girl" ? "boy" : "girl", { skin: cfg.skin }); location.reload(); };
     document.body.classList.add("has-preview");
   }
   window.addEventListener("hashchange", mountBar);
