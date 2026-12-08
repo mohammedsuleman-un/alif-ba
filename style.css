@@ -228,7 +228,7 @@ svg { width: 24px; height: 24px; fill: currentColor; }
   animation: pop .35s ease-out;
 }
 .tile.heard::after {
-  content: ""; position: absolute; top: 5%; left: 5%;
+  content: ""; position: absolute; top: 5%; right: 5%;
   width: 14%; aspect-ratio: 1; border-radius: 50%; background: #5bb974; opacity: .85;
 }
 .tile.missing { animation: wobble .4s; }
