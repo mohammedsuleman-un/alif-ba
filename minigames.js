@@ -65,27 +65,28 @@
     { key: "echo", hash: "#/gamestage/echo/1", icon: "⛰️", world4: true, only3: true,
       title: { nl: "Tanwientrio", en: "Tanween Trio", ar: "ثلاثية التنوين", tr: "Üçlü Tenvin" },
       sub: { nl: "Welk tanwien hoor je aan het eind van het woord?", en: "Which tanween do you hear at the end of the word?", ar: "أيّ تنوين تسمع في آخر الكلمة؟", tr: "Kelimenin sonunda hangi tenvini duyuyorsun?" } },
-    { key: "haa", hash: "#/gamestage/haa/1", icon: "🕌", world5: true, only3: true,
+    { key: "woord", hash: "#/gamestage/woord/1", icon: "👂", only3: true,
+      at: { 5: "#/gamestage/woord/p26_p28_p29", 7: "#/gamestage/woord/p34", 8: "#/gamestage/woord/p36_p37", 9: "#/gamestage/woord/p40_p41" },
+      title: { nl: "Welk woord hoor je?", en: "Which word do you hear?", ar: "أيّ كلمة تسمع؟", tr: "Hangi kelimeyi duyuyorsun?" },
+      sub: { nl: "Luister en tik het woord uit het boek", en: "Listen and tap the word from the book", ar: "استمع والمس الكلمة من الكتاب", tr: "Dinle ve kitaptaki kelimeye dokun" } },
+    { key: "haa", hash: "#/gamestage/haa/1", icon: "🕌", only3: true, at: { 5: "#/gamestage/haa/1" },
       title: { nl: "De haa", en: "The ha", ar: "هاء الضمير", tr: "Zamir ha" },
       sub: { nl: "Kleine waaw of kleine yaa na de haa?", en: "Small waw or small ya after the ha?", ar: "واو صغيرة أم ياء صغيرة بعد الهاء؟", tr: "Ha'dan sonra küçük vav mı küçük ye mi?" } },
-    { key: "wasl", hash: "#/gamestage/wasl/1", icon: "⭐", world7: true, only3: true,
-      title: { nl: "Hamzat al-wasl", en: "Hamzat al-wasl", ar: "همزة الوصل", tr: "Hemze-i vasl" },
-      sub: { nl: "Hoor je de alif aan het begin?", en: "Do you hear the alif at the start?", ar: "هل تسمع الألف في أول الكلمة؟", tr: "Başta elif'i duyuyor musun?" } },
-    { key: "losse", hash: "#/gamestage/losse/1", icon: "🔤", world7: true, only3: true,
-      title: { nl: "Losse letters", en: "Disconnected letters", ar: "الحروف المقطعة", tr: "Mukattaa harfleri" },
-      sub: { nl: "Welke losse letters hoor je?", en: "Which disconnected letters do you hear?", ar: "أيّ حروف مقطعة تسمع؟", tr: "Hangi mukattaa harflerini duyuyorsun?" } },
-    { key: "zon", hash: "#/gamestage/zon/1", icon: "☀️", world8: true, only3: true,
-      title: { nl: "Zon of maan", en: "Sun or moon", ar: "شمسية أم قمرية", tr: "Güneş mi ay mı" },
-      sub: { nl: "Is dit een zon- of een maanletter?", en: "Is this a sun or a moon letter?", ar: "هل هذا حرف شمسي أم قمري؟", tr: "Bu şemsi mi kameri harf mi?" } },
-    { key: "symbool", hash: "#/gamestage/symbool/1", icon: "📖", world9: true, only3: true,
-      title: { nl: "Koransymbolen", en: "Qur'an symbols", ar: "رموز القرآن", tr: "Kur'an işaretleri" },
-      sub: { nl: "Welk teken uit de Koran is dit?", en: "Which Qur'an sign is this?", ar: "أيّ رمز من القرآن هذا؟", tr: "Bu hangi Kur'an işareti?" } },
-    { key: "lam", hash: "#/gamestage/lam/1", icon: "🌙", world5: true, world8: true, only3: true,
-      title: { nl: "Maan- of zon-lam", en: "Moon or sun lam", ar: "اللام القمرية والشمسية", tr: "Kameri mi şemsi mi" },
-      sub: { nl: "Hoor je de lam van ال, of niet?", en: "Do you hear the lam of ال or not?", ar: "هل تسمع لام ال أم لا؟", tr: "ال'deki lam'ı duyuyor musun?" } },
-    { key: "noen", hash: "#/gamestage/noen/1", icon: "🌫️", world6: true, only3: true,
+    { key: "noen", hash: "#/gamestage/noen/1", icon: "🌫️", only3: true, at: { 6: "#/gamestage/noen/1" },
       title: { nl: "Noenregels", en: "Noon rules", ar: "أحكام النون الساكنة", tr: "Nun kuralları" },
       sub: { nl: "Izhaar, idghaam, ikhfaa of iqlaab?", en: "Izhar, idgham, ikhfa or iqlab?", ar: "إظهار أم إدغام أم إخفاء أم إقلاب؟", tr: "İzhar, idğam, ihfa veya iklab?" } },
+    { key: "wasl", hash: "#/gamestage/wasl/1", icon: "⭐", only3: true, at: { 7: "#/gamestage/wasl/1" },
+      title: { nl: "Hamzat al-wasl", en: "Hamzat al-wasl", ar: "همزة الوصل", tr: "Hemze-i vasl" },
+      sub: { nl: "Hoor je de alif aan het begin?", en: "Do you hear the alif at the start?", ar: "هل تسمع الألف في أول الكلمة؟", tr: "Başta elif'i duyuyor musun?" } },
+    { key: "losse", hash: "#/gamestage/losse/1", icon: "🔤", only3: true, at: { 7: "#/gamestage/losse/1" },
+      title: { nl: "Losse letters", en: "Disconnected letters", ar: "الحروف المقطعة", tr: "Mukattaa harfleri" },
+      sub: { nl: "Welke losse letters hoor je?", en: "Which disconnected letters do you hear?", ar: "أيّ حروف مقطعة تسمع؟", tr: "Hangi mukattaa harflerini duyuyorsun?" } },
+    { key: "lam", hash: "#/gamestage/lam/1", icon: "🌙", only3: true, at: { 8: "#/gamestage/lam/1" },
+      title: { nl: "Maan- of zon-lam", en: "Moon or sun lam", ar: "اللام القمرية والشمسية", tr: "Kameri mi şemsi mi" },
+      sub: { nl: "Hoor je de lam van ال, of niet?", en: "Do you hear the lam of ال or not?", ar: "هل تسمع لام ال أم لا؟", tr: "ال'deki lam'ı duyuyor musun?" } },
+    { key: "symbool", hash: "#/gamestage/symbool/1", icon: "📖", only3: true, at: { 9: "#/gamestage/symbool/1" },
+      title: { nl: "Koransymbolen", en: "Qur'an symbols", ar: "رموز القرآن", tr: "Kur'an işaretleri" },
+      sub: { nl: "Welk teken uit de Koran is dit?", en: "Which Qur'an sign is this?", ar: "أيّ رمز من القرآن هذا؟", tr: "Bu hangi Kur'an işareti?" } },
   ];
   const HEAD = { nl: "Kies een spelletje", en: "Pick a game", ar: "اختر لعبة", tr: "Bir oyun seç" };
   const GROUP_LABEL = { nl: "Jouw route", en: "Your path", ar: "مسارك", tr: "Yolun" };
@@ -110,7 +111,7 @@
     if (MG0) MG0.setWorld(wn >= 4 ? "echo" : wn === 3 ? "long" : wn === 2 ? "harakat" : "oasis"); // wereld 2/3 komen met ?w=2 / ?w=3, anders wereld 1
     activeWorld = wn;
     const harakat = !!(MG0 && MG0.isHarakat());
-    const list = GAMES.filter((g) => wn === 9 ? g.world9 : wn === 8 ? g.world8 : wn === 7 ? g.world7 : wn === 6 ? g.world6 : wn === 5 ? g.world5 : wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
+    const list = GAMES.filter((g) => wn >= 5 ? !!(g.at && g.at[wn]) : wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
     const back = wn === 9 ? "#/spel/wereld/quran_library" : wn === 8 ? "#/spel/wereld/sunmoon_isle" : wn === 7 ? "#/spel/wereld/star_sky" : wn === 6 ? "#/spel/wereld/forest_mist" : wn === 5 ? "#/spel/wereld/light_city" : wn === 4 ? "#/spel/wereld/echo_mountains" : wn === 3 ? "#/spel/wereld/river_long" : MG0 && MG0.isHarakat() ? "#/spel/wereld/flowers_valley" : D.RETURN_HASH;
     const l = GAMES[0].title[lang()] ? lang() : "nl";
     section.hidden = false; section.dataset.owner = "games";
@@ -134,7 +135,7 @@
               const pid = store.get("gp_active", null), MG = window.MiniGames;
               const open = !MG || !pid || MG.gameOpen(pid, g.key), need = MG ? MG.UNLOCKS[g.key] : 0;
               return open ? `
-              <a class="games-card" href="${g.hash}">
+              <a class="games-card" href="${(g.at && g.at[wn]) || g.hash}">
                 <span class="games-icon">${g.icon}</span>
                 <span class="games-title">${g.title[l]}</span>
                 <span class="games-sub">${AF.fem(g.sub[l])}</span>

@@ -380,6 +380,7 @@ window.GAME.chapters = [
   const T = (ar, nl, en, tr) => ({ ar, nl, en, tr });
   const lv = (n, game, rules, title, extra) => ({ n, letters: [], review: [], types: [], count: 8, game, rules, title, ...extra });
   const HAA = T("هاء الضمير", "De haa", "The pronoun ha", "Zamir ha"), LAM = T("اللام القمرية والشمسية", "Maan- en zon-lam", "Moon and sun lam", "Kameri ve şemsi lam");
+  const part2 = (game, rules, title, i, n) => lv(0, game, `${rules}-${i}-${n}`, title);
   const part = (base, i, n, extra) => lv(0, base[0], `${base[1]}-${i}-${n}`, T(base[2].ar + " " + i, base[2].nl + " " + i, base[2].en + " " + i, base[2].tr + " " + i), extra);
   const number = (arr) => arr.map((l, i) => ({ ...l, n: i + 1 }));
   G.worlds.push({
@@ -388,10 +389,12 @@ window.GAME.chapters = [
     subtitle: T("أحكام القراءة", "Regels van het lezen", "Rules of reading", "Okuma kuralları"),
     letters: [], badge: "light_master",
     levels: number([
-      ...[1, 2, 3].map((i) => part(["haa", "waaw_yaa", HAA], i, 3)),
-      lv(0, "haa", "1", T("هاء الضمير: الكل", "De haa: alles", "The ha: all", "Zamir ha: hepsi")),
-      ...[1, 2, 3, 4, 5].map((i) => part(["lam", "maan_zon", LAM], i, 5)),
-      lv(0, "lam", "1", T("تحدي المدينة", "Lichtstad-uitdaging", "City of light challenge", "Nur şehri meydan okuması"), { challenge: true, badge: "light_master" }),
+      part2("woord", "p26", T("هاء الضمير", "De haa 1", "The ha 1", "Zamir ha 1"), 1, 2), part2("woord", "p26", T("هاء الضمير", "De haa 2", "The ha 2", "Zamir ha 2"), 2, 2),
+      part2("haa", "waaw_yaa", T("الصلة الصغرى", "Kleine verlenging 1", "Short extension 1", "Kısa uzatma 1"), 1, 2), part2("haa", "waaw_yaa", T("الصلة الصغرى", "Kleine verlenging 2", "Short extension 2", "Kısa uzatma 2"), 2, 2),
+      part2("woord", "p28", T("لفظ الجلالة", "De naam Allah 1", "The name Allah 1", "Allah lafzı 1"), 1, 2), part2("woord", "p28", T("لفظ الجلالة", "De naam Allah 2", "The name Allah 2", "Allah lafzı 2"), 2, 2),
+      part2("woord", "p29", T("علامة المد", "Het verlengingsteken 1", "The extension sign 1", "Med işareti 1"), 1, 2), part2("woord", "p29", T("علامة المد", "Het verlengingsteken 2", "The extension sign 2", "Med işareti 2"), 2, 2),
+      lv(0, "woord", "p26_p28_p29", T("كل الكلمات", "Alle woorden", "All the words", "Tüm kelimeler")),
+      lv(0, "mix5", "1", T("تحدي المدينة", "Lichtstad-uitdaging", "City of light challenge", "Nur şehri meydan okuması"), { challenge: true, badge: "light_master" }),
     ]),
   });
   G.badges.light_master = { icon: "🕌", ar: "بطل مدينة النور", nl: "Meester van de Lichtstad", en: "City of light master", tr: "Nur şehri ustası" };
@@ -426,6 +429,7 @@ window.GAME.chapters = [
   const T = (ar, nl, en, tr) => ({ ar, nl, en, tr });
   const lv = (game, rules, title, extra) => ({ n: 0, letters: [], review: [], types: [], count: 8, game, rules, title, ...extra });
   const number = (arr) => arr.map((l, i) => ({ ...l, n: i + 1 }));
+  const part2 = (game, rules, title, i, n) => lv(game, `${rules}-${i}-${n}`, title);
   const withNr = (t, i) => T(t.ar + " " + i, t.nl + " " + i, t.en + " " + i, t.tr + " " + i);
   const part = (game, rules, base, i, n) => lv(game, `${rules}-${i}-${n}`, withNr(base, i));
 
@@ -438,9 +442,8 @@ window.GAME.chapters = [
     letters: [], badge: "star_master",
     levels: number([
       part("wasl", "spoken_silent", WASL, 1, 2), part("wasl", "spoken_silent", WASL, 2, 2),
+      part2("woord", "p34", T("السكون المدور", "Ronde soekoen 1", "Round sukun 1", "Yuvarlak sükun 1"), 1, 2), part2("woord", "p34", T("السكون المدور", "Ronde soekoen 2", "Round sukun 2", "Yuvarlak sükun 2"), 2, 2),
       part("losse", "losse", LOS, 1, 2), part("losse", "losse", LOS, 2, 2),
-      lv("wasl", "1", T("همزة الوصل: الكل", "Hamzat al-wasl: alles", "Hamzat al-wasl: all", "Hemze-i vasl: hepsi")),
-      lv("losse", "1", T("الحروف المقطعة: الكل", "Losse letters: alles", "Disconnected letters: all", "Mukattaa harfleri: hepsi")),
       lv("mix7", "1", T("تحدي السماء", "Sterrenhemel-uitdaging", "Starry sky challenge", "Yıldızlı gökyüzü meydan okuması"), { challenge: true, badge: "star_master" }),
     ]),
   });
@@ -454,11 +457,10 @@ window.GAME.chapters = [
     subtitle: T("اللام القمرية والشمسية", "Zon- en maanletters", "Sun and moon letters", "Şemsi ve kameri lam"),
     letters: [], badge: "sunmoon_master",
     levels: number([
-      ...[1, 2, 3, 4].map((i) => part("zon", "maan_zon", ZON, i, 4)),
-      lv("zon", "1", T("كل الحروف", "Alle letters", "All the letters", "Tüm harfler")),
-      part("lam", "maan_zon", LAM, 1, 2), part("lam", "maan_zon", LAM, 2, 2),
-      lv("mix8", "1", T("شمس وقمر", "Zon en maan door elkaar", "Sun and moon mixed", "Güneş ve ay karışık")),
-      lv("mix8", "2", T("تحدي الجزيرة", "Eiland-uitdaging", "Island challenge", "Ada meydan okuması"), { challenge: true, badge: "sunmoon_master" }),
+      part2("woord", "p36", T("اللام القمرية", "Maan-lam: woorden 1", "Moon lam: words 1", "Kameri lam: kelimeler 1"), 1, 2), part2("woord", "p36", T("اللام القمرية", "Maan-lam: woorden 2", "Moon lam: words 2", "Kameri lam: kelimeler 2"), 2, 2),
+      part2("woord", "p37", T("اللام الشمسية", "Zon-lam: woorden 1", "Sun lam: words 1", "Şemsi lam: kelimeler 1"), 1, 2), part2("woord", "p37", T("اللام الشمسية", "Zon-lam: woorden 2", "Sun lam: words 2", "Şemsi lam: kelimeler 2"), 2, 2),
+      ...[1, 2, 3, 4].map((i) => part("lam", "maan_zon", LAM, i, 4)),
+      lv("mix8", "1", T("تحدي الجزيرة", "Eiland-uitdaging", "Island challenge", "Ada meydan okuması"), { challenge: true, badge: "sunmoon_master" }),
     ]),
   });
   G.badges.sunmoon_master = { icon: "🌙", ar: "بطل الشمس والقمر", nl: "Meester van zon en maan", en: "Sun and moon master", tr: "Güneş ve ay ustası" };
@@ -471,11 +473,11 @@ window.GAME.chapters = [
     letters: [], badge: "library_master",
     levels: number([
       lv("symbool", "sw_sy_sn_ss", T("رموز القرآن ١", "Koransymbolen 1", "Qur'an symbols 1", "Kur'an işaretleri 1")),
-      lv("symbool", "sa_ss", T("رموز القرآن ٢", "Koransymbolen 2", "Qur'an symbols 2", "Kur'an işaretleri 2")),
       lv("symbool", "1", T("كل الرموز", "Alle symbolen", "All the symbols", "Tüm işaretler")),
-      lv("mix9", "1", T("مراجعة ١", "Herhaling 1", "Review 1", "Tekrar 1")),
-      lv("mix9", "2", T("مراجعة ٢", "Herhaling 2", "Review 2", "Tekrar 2")),
-      lv("mix9", "3", T("تحدي المكتبة", "Bibliotheek-uitdaging", "Library challenge", "Kütüphane meydan okuması"), { challenge: true, badge: "library_master" }),
+      lv("woord", "p40", T("شدّتان في كلمة", "Twee keer shadda", "Two shaddas in a word", "Bir kelimede iki şedde")),
+      lv("woord", "p41", T("لام قبل ال", "Lam vóór al", "Lam before al", "Al'den önce lam")),
+      lv("mix9", "1", T("مراجعة", "Herhaling", "Review", "Tekrar")),
+      lv("mix9", "2", T("تحدي المكتبة", "Bibliotheek-uitdaging", "Library challenge", "Kütüphane meydan okuması"), { challenge: true, badge: "library_master" }),
     ]),
   });
   G.badges.library_master = { icon: "📖", ar: "بطل مكتبة القرآن", nl: "Meester van de Koranbibliotheek", en: "Qur'an library master", tr: "Kur'an kütüphanesi ustası" };

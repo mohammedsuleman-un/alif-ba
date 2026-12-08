@@ -31,9 +31,9 @@
   const WASL_SPOKEN = [1, 3, 5, 7, 9, 11, 13, 15];
   // les 35 (losse letters): de veertien vakjes in boekvolgorde
   const LOSSE = ["الم", "المص", "الر", "المر", "كهيعص", "طه", "طسم", "طس", "يس", "ص", "ق", "ن", "حم", "حم عسق"];
-  // maan- en zonletters (vaste regel van de taal)
-  const MOONL = [..."ابجحخعغفقكمهوي"], SUNL = [..."تثدذرزسشصضطظلن"];
-  const letterAudio = (l) => (window.GAME.letterAudio || {})[l] || (window.GAME.letterAudio || {})[l + "ـ"] || (window.GAME.letterAudio || {})["هـ"];
+  // woordvakjes zonder opname (bladzijde: vakjes); die doen niet mee als vraag
+  const NOAUDIO = { 28: [11], 40: [4], 41: [7, 16] };
+  const WOORD_PAGES = [26, 28, 29, 34, 36, 37, 40, 41];
   // bladzijde 38 en 39 (Koransymbolen): uitsneden per teken (fracties van de pagina)
   const SYMRAW = [
     { lesson: 38, x: .50, y: .246, w: .48, h: .053, answer: "sw" }, { lesson: 38, x: .50, y: .363, w: .48, h: .053, answer: "sy" },
@@ -52,11 +52,11 @@
     lam: () => ({ maan: range(1, 30).map((k) => item(36, k, "maan")), zon: range(1, 30).map((k) => item(37, k, "zon")) }),
     wasl: () => ({ spoken: WASL_SPOKEN.map((k) => item(33, k, "spoken")), silent: range(1, 30).filter((k) => !WASL_SPOKEN.includes(k)).map((k) => item(33, k, "silent")) }),
     losse: () => ({ losse: LOSSE.map((t, i) => item(35, i + 1, "l" + (i + 1))) }),
-    zon: () => ({ maan: MOONL.map((l) => ({ show: l, answer: "maan", audio: letterAudio(l) })), zon: SUNL.map((l) => ({ show: l, answer: "zon", audio: letterAudio(l) })) }),
+    woord: () => Object.fromEntries(WOORD_PAGES.map((n) => ["p" + n, range(1, n === 41 ? 21 : 30).filter((k) => !(NOAUDIO[n] || []).includes(k)).map((k) => item(n, k, "t" + k))])),
     symbool: () => { const o = {}; SYMRAW.forEach((c) => { (o[c.answer] = o[c.answer] || []).push({ lesson: c.lesson, answer: c.answer, crop: { x: c.x, y: c.y, w: c.w, h: c.h } }); }); return o; },
   };
   // een spel met verschillende soorten vragen door elkaar (herhaling per wereld)
-  const MIX = { mix7: ["wasl", "losse"], mix8: ["zon", "lam"], mix9: ["noen", "haa", "lam", "wasl", "losse", "zon", "symbool"] };
+  const MIX = { mix5: [["haa"], ["woord", "p26_p28_p29"]], mix7: [["wasl"], ["woord", "p34"], ["losse"]], mix8: [["lam"], ["woord", "p36_p37"]], mix9: [["symbool"], ["woord", "p40_p41"]] };
   const CHOICES = {
     noen: [
       { id: "izhaar", ar: "إِظْهَار", sign: "نْ", nl: "Izhaar: soekoen, duidelijk" },
@@ -68,7 +68,7 @@
     lam: [{ id: "maan", ar: "اَلْ", sign: "🌙", nl: "Maan-lam: je hoort de lam" }, { id: "zon", ar: "اَلـّ", sign: "☀️", nl: "Zon-lam: je hoort de lam niet" }],
     wasl: [{ id: "spoken", ar: "اُذْكُرْ", sign: "", nl: "Je zegt de alif: er staat geen letter voor" }, { id: "silent", ar: "وَاذْكُرْ", sign: "", nl: "Je zegt de alif niet: er staat een letter voor" }],
     losse: LOSSE.map((t, i) => ({ id: "l" + (i + 1), ar: t, sign: "", nl: "" })),
-    zon: [{ id: "maan", ar: "الْ", sign: "🌙", nl: "Maan-letter: je hoort de lam" }, { id: "zon", ar: "الـّ", sign: "☀️", nl: "Zon-letter: de lam verdwijnt" }],
+    woord: [],
     symbool: [
       { id: "sw", ar: "ۥ", sign: "", nl: "Kleine waaw" }, { id: "sy", ar: "ۦ", sign: "", nl: "Omgekeerde yaa" },
       { id: "ss", ar: "س", sign: "", nl: "Kleine seen" }, { id: "sn", ar: "ن", sign: "", nl: "Kleine noen" },
@@ -81,31 +81,36 @@
     lam: ["Maan-lam of zon-lam?", "Luister: hoor je de lam van ال, of niet?"],
     wasl: ["Hoor je de alif?", "Luister naar het begin van het woord: zeg je de alif, of staat er een letter voor?"],
     losse: ["Welke losse letters?", "Luister en kies de losse letters die je hoort."],
-    zon: ["Zon- of maan-letter?", "Kijk naar de letter en luister: verdwijnt de lam van ال (zon) of hoor je hem (maan)?"],
+    woord: ["Welk woord hoor je?", "Luister en tik het vakje met het woord dat je hoort."],
     symbool: ["Welk teken is dit?", "Kijk naar het plaatje en kies het teken uit de Koran."],
   };
-  const KINDS = ["noen", "haa", "lam", "wasl", "losse", "zon", "symbool", "mix7", "mix8", "mix9"];
+  const KINDS = ["noen", "haa", "lam", "wasl", "losse", "woord", "symbool", "mix5", "mix7", "mix8", "mix9"];
   // Opdrachten in de werelden 5 t/m 9 met dit spel; "sub" = welke regels meedoen (bijv. izhaar_idghaam), "1" = alle.
   const HUBS = ["light_city", "forest_mist", "star_sky", "sunmoon_isle", "quran_library"];
+  const tileOf = (lesson, k) => { const p = window.BOOK.pages.find((x) => x.n === lesson); return { p, t: p && p.tiles.find((x) => x.id === `p${lesson}_${pad(k)}`) }; };
+  // het vakje als plaatje (uitgesneden uit de pagina); maxvw = maximale breedte
+  function cropEl(p, t, maxvw, full) {
+    const ratio = (t.w * 874) / (t.h * 1241), fx = t.w >= 1 ? 0 : (t.x / (1 - t.w)) * 100, fy = t.h >= 1 ? 0 : (t.y / (1 - t.h)) * 100;
+    return `<span class="kt-tile" style="aspect-ratio:${ratio.toFixed(3)};${full ? "width:100%;min-width:0;max-height:none" : `width:${Math.min(maxvw, ratio * 24).toFixed(0)}vw`};background-image:url(${p.image});background-size:${(100 / t.w).toFixed(2)}% ${(100 / t.h).toFixed(2)}%;background-position:${fx.toFixed(2)}% ${fy.toFixed(2)}%"></span>`;
+  }
   const levelFor = (k, sub) => { for (const id of HUBS) { const w = window.GAME.worlds.find((x) => x.id === id), lv = w && w.levels.find((l) => l.game === k && (l.rules || "1") === sub); if (lv) return { w, lv }; } return null; };
   const backHash = () => { const f = levelFor(kind, sub); return "#/spel/wereld/" + (f ? f.w.id : "light_city"); };
   const ROUTE = new RegExp(`^#/gamestage/(${KINDS.join("|")})(/[\\w-]+)?`);
 
   // het vakje uit het boek (of de uitsnede van de pagina), uitgesneden uit de pagina-afbeelding
   function tileHtml(it) {
-    if (it.show) return `<span class="kt-verse"><span class="kt-ar" lang="ar" dir="rtl" style="font-size:64px">${it.show}</span><span class="kt-verse-rule">✔ ${(CHOICES[it.kind].find((c) => c.id === it.answer) || {}).nl || ""}</span></span>`;
+    if (it.show) return `<span class="kt-verse"><span class="kt-ar" lang="ar" dir="rtl" style="font-size:64px">${it.show}</span></span>`;
     const p = window.BOOK.pages.find((x) => x.n === it.lesson);
-    const t = it.crop ? it.crop : p && p.tiles.find((x) => x.id === `p${it.lesson}_${pad(it.k)}`);
-    if (!t) return "";
-    const ratio = (t.w * 874) / (t.h * 1241);
-    const rule = (CHOICES[it.kind].find((c) => c.id === it.answer) || {}).nl || "";
-    const fx = t.w >= 1 ? 0 : (t.x / (1 - t.w)) * 100, fy = t.h >= 1 ? 0 : (t.y / (1 - t.h)) * 100;
-    return `<span class="kt-verse"><span class="kt-tile" style="aspect-ratio:${ratio.toFixed(3)};width:${Math.min(84, ratio * 24).toFixed(0)}vw;background-image:url(${p.image});background-size:${(100 / t.w).toFixed(2)}% ${(100 / t.h).toFixed(2)}%;background-position:${fx.toFixed(2)}% ${fy.toFixed(2)}%"></span><span class="kt-verse-rule">✔ ${rule}</span></span>`;
+    const t = it.crop ? it.crop : tileOf(it.lesson, it.k).t;
+    if (!t || !p) return "";
+    const rule = ((CHOICES[it.kind] || []).find((c) => c.id === it.answer) || {}).nl || "";
+    return `<span class="kt-verse">${cropEl(p, t, 84)}${rule ? `<span class="kt-verse-rule">✔ ${rule}</span>` : ""}</span>`;
   }
   const rulesOf = () => sub.split("-")[0].split("_");
   // n opdrachten voor één soort; per opdracht de antwoordkeuzes
   function missionsOf(k, n, rules, pi, pn) {
     let pools = POOLS[k](), keys = Object.keys(pools);
+    const full = pools;
     const only = (rules || []).filter((x) => pools[x]);
     if (only.length) { pools = Object.fromEntries(only.map((x) => [x, pools[x]])); keys = only; }
     // deel i van n: elke regel levert een eigen stuk van zijn vakjes, zodat elk niveau andere vakjes heeft
@@ -114,6 +119,7 @@
     const all = CHOICES[k], base = only.length ? all.filter((c) => only.includes(c.id)) : all;
     return picked.filter((m) => m.audio !== undefined || m.show || m.crop || m.lesson).map((m) => {
       let choices = base.length ? base : all;
+      if (k === "woord") { const page = full["p" + m.lesson]; choices = shuffle([m, ...shuffle(page.filter((x) => x.k !== m.k)).slice(0, 3)]).map((x) => ({ id: "t" + x.k, tile: { lesson: x.lesson, k: x.k } })); }
       if (k === "losse") choices = shuffle(all.filter((c) => c.id !== m.answer)).slice(0, 3).concat(all.find((c) => c.id === m.answer));
       if (k === "losse") choices = shuffle(choices);
       return { ...m, kind: k, choices };
@@ -123,7 +129,7 @@
     const [, pi, pn] = sub.split("-");
     if (MIX[k]) {
       const per = Math.ceil(8 / MIX[k].length);
-      return shuffle(MIX[k].flatMap((x) => missionsOf(x, per))).slice(0, 8);
+      return shuffle(MIX[k].flatMap(([x, r]) => missionsOf(x, per, r ? r.split("_") : []))).slice(0, 8);
     }
     return missionsOf(k, 8, rulesOf(), pi, pn);
   }
@@ -183,9 +189,14 @@
     const m = missions[mi];
     $("ktInstr").textContent = TXT[m.kind][0]; $("ktHint").textContent = TXT[m.kind][1];
     $("ktPrompt").innerHTML = m.show ? `<span lang="ar" dir="rtl" style="font-size:72px">${m.show}</span>` : "👂"; $("ktPrompt").classList.toggle("is-ear", !m.show); $("ktPrompt").classList.remove("is-verse");
-    $("ktGrid").innerHTML = m.choices.map((c) => `<button type="button" class="of-choice kt-choice" data-id="${c.id}"><span class="kt-ar" lang="ar" dir="rtl">${c.sign ? `<i>${c.sign}</i> ` : ""}${c.ar}</span>${c.nl ? `<small lang="nl" dir="ltr">${c.nl}</small>` : ""}</button>`).join("");
+    const wide = m.choices.some((c) => c.tile && (() => { const x = tileOf(c.tile.lesson, c.tile.k).t; return x && (x.w * 874) / (x.h * 1241) > 3; })());
+    $("ktGrid").style.gridTemplateColumns = wide ? "1fr" : "";
+    $("ktGrid").innerHTML = m.choices.map((c) => {
+      if (c.tile) { const { p, t } = tileOf(c.tile.lesson, c.tile.k); return `<button type="button" class="of-choice kt-choice" data-id="${c.id}">${p && t ? cropEl(p, t, 40, true) : c.id}</button>`; }
+      return `<button type="button" class="of-choice kt-choice" data-id="${c.id}"><span class="kt-ar" lang="ar" dir="rtl">${c.sign ? `<i>${c.sign}</i> ` : ""}${c.ar}</span>${c.nl ? `<small lang="nl" dir="ltr">${c.nl}</small>` : ""}</button>`;
+    }).join("");
     $("ktGrid").querySelectorAll(".kt-choice").forEach((b) => (b.onclick = () => pick(b)));
-    window.__testVraag = `${m.kind}: les ${m.lesson || "-"}, vakje ${m.k || m.show || "-"}`;
+    window.__testVraag = `${m.kind}: les ${m.lesson || "-"}, vakje ${m.k || "-"}`;
     play();
   }
   async function pick(b) {
