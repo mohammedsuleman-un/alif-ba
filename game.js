@@ -700,6 +700,33 @@
         { x: 0.4153, y: 0.4434 }, { x: 0.3288, y: 0.3535 }, { x: 0.4336, y: 0.2305 },
       ],
     },
+    // Wereld 7 (Sterrenhemel): de zeven gouden sokkels, van de kamelen links via de bruggen naar de poort rechts en dan naar het kasteel.
+    star_sky: {
+      bg: "assets/worlds/stars/map-wide.jpg",
+      w: 1536, h: 1024,
+      path: [
+        { x: 0.3581, y: 0.4590 }, { x: 0.3275, y: 0.5176 }, { x: 0.3932, y: 0.5693 }, { x: 0.6471, y: 0.6738 },
+        { x: 0.7767, y: 0.6563 }, { x: 0.8529, y: 0.5840 }, { x: 0.5566, y: 0.3887 },
+      ],
+    },
+    // Wereld 8 (Zon- en maaneiland): de negen gouden sokkels, van links naar beneden, rechts omhoog en naar het paleis.
+    sunmoon_isle: {
+      bg: "assets/worlds/sunmoon/map-wide.jpg",
+      w: 1536, h: 1024,
+      path: [
+        { x: 0.2031, y: 0.5518 }, { x: 0.2799, y: 0.6299 }, { x: 0.6152, y: 0.7471 }, { x: 0.6999, y: 0.6953 },
+        { x: 0.8314, y: 0.5547 }, { x: 0.6641, y: 0.4688 }, { x: 0.5729, y: 0.3809 }, { x: 0.5391, y: 0.3369 }, { x: 0.5078, y: 0.3174 },
+      ],
+    },
+    // Wereld 9 (Koranbibliotheek): de zes gouden sokkels, van de trap onderaan via de zijpaviljoens naar het lichtpaleis.
+    quran_library: {
+      bg: "assets/worlds/library/map-wide.jpg",
+      w: 1536, h: 1024,
+      path: [
+        { x: 0.4915, y: 0.6719 }, { x: 0.5013, y: 0.5352 }, { x: 0.1953, y: 0.4473 }, { x: 0.8060, y: 0.4473 },
+        { x: 0.5000, y: 0.4375 }, { x: 0.5013, y: 0.3662 },
+      ],
+    },
   };
 
   const oasisScale = (sceneWpx) => sceneWpx / OASIS_IMG_W;
@@ -950,7 +977,7 @@
           <span>${t.levelsProgress(doneCount, levels.length)}</span>
           <span>⭐ ${totalStars} · 🪙 ${state.coins}</span>
         </div>
-        ${world.id === "flowers_valley" ? `<a href="#/gamestage/games?w=2" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "river_long" ? `<a href="#/gamestage/games?w=3" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "echo_mountains" ? `<a href="#/gamestage/games?w=4" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "light_city" ? `<a href="#/gamestage/games?w=5" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "forest_mist" ? `<a href="#/gamestage/games?w=6" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : ""}
+        ${world.id === "flowers_valley" ? `<a href="#/gamestage/games?w=2" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "river_long" ? `<a href="#/gamestage/games?w=3" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "echo_mountains" ? `<a href="#/gamestage/games?w=4" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "light_city" ? `<a href="#/gamestage/games?w=5" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "forest_mist" ? `<a href="#/gamestage/games?w=6" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "star_sky" ? `<a href="#/gamestage/games?w=7" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "sunmoon_isle" ? `<a href="#/gamestage/games?w=8" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : world.id === "quran_library" ? `<a href="#/gamestage/games?w=9" class="g-icon-btn" aria-label="Spelletjes">🎮</a>` : ""}
         <a href="#/spel/kaart" class="g-icon-btn" aria-label="Kaart">🗺️</a>
         <a href="#/spel/kledingkast" class="g-icon-btn" aria-label="${t.openWardrobe}">👕</a>
       </div>

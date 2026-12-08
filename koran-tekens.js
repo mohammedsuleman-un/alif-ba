@@ -27,6 +27,20 @@
   const WAAW27 = [1, 2, 3, 4, 5, 11, 12, 13, 17, 20, 22, 23, 24, 29];
   const YAA27 = [6, 7, 8, 9, 10, 15, 16, 18, 19, 21, 25, 26, 27, 28, 30];
 
+  // les 33 (hamzat al-wasl): vakjes met een letter vóór de alif (وَ / فَ): de alif wordt niet gezegd. Vakjes zonder letter ervoor: de alif wordt wel gezegd.
+  const WASL_SPOKEN = [1, 3, 5, 7, 9, 11, 13, 15];
+  // les 35 (losse letters): de veertien vakjes in boekvolgorde
+  const LOSSE = ["الم", "المص", "الر", "المر", "كهيعص", "طه", "طسم", "طس", "يس", "ص", "ق", "ن", "حم", "حم عسق"];
+  // maan- en zonletters (vaste regel van de taal)
+  const MOONL = [..."ابجحخعغفقكمهوي"], SUNL = [..."تثدذرزسشصضطظلن"];
+  const letterAudio = (l) => (window.GAME.letterAudio || {})[l] || (window.GAME.letterAudio || {})[l + "ـ"] || (window.GAME.letterAudio || {})["هـ"];
+  // bladzijde 38 en 39 (Koransymbolen): uitsneden per teken (fracties van de pagina)
+  const SYMRAW = [
+    { lesson: 38, x: .50, y: .246, w: .48, h: .053, answer: "sw" }, { lesson: 38, x: .50, y: .363, w: .48, h: .053, answer: "sy" },
+    { lesson: 38, x: .13, y: .533, w: .75, h: .073, answer: "ss" }, { lesson: 38, x: .13, y: .645, w: .75, h: .071, answer: "ss" },
+    { lesson: 38, x: .38, y: .91, w: .30, h: .047, answer: "sn" },
+    ...[.2297, .3159, .4053, .4955, .5842, .6736, .7695].map((y) => ({ lesson: 39, x: .585, y, w: .29, h: .0765, answer: "sa" })),
+  ];
   const POOLS = {
     noen: () => ({
       izhaar: range(1, 30).map((k) => item(30, k, "izhaar")),
@@ -36,7 +50,13 @@
     }),
     haa: () => ({ waaw: WAAW27.map((k) => item(27, k, "waaw")), yaa: YAA27.map((k) => item(27, k, "yaa")) }),
     lam: () => ({ maan: range(1, 30).map((k) => item(36, k, "maan")), zon: range(1, 30).map((k) => item(37, k, "zon")) }),
+    wasl: () => ({ spoken: WASL_SPOKEN.map((k) => item(33, k, "spoken")), silent: range(1, 30).filter((k) => !WASL_SPOKEN.includes(k)).map((k) => item(33, k, "silent")) }),
+    losse: () => ({ losse: LOSSE.map((t, i) => item(35, i + 1, "l" + (i + 1))) }),
+    zon: () => ({ maan: MOONL.map((l) => ({ show: l, answer: "maan", audio: letterAudio(l) })), zon: SUNL.map((l) => ({ show: l, answer: "zon", audio: letterAudio(l) })) }),
+    symbool: () => { const o = {}; SYMRAW.forEach((c) => { (o[c.answer] = o[c.answer] || []).push({ lesson: c.lesson, answer: c.answer, crop: { x: c.x, y: c.y, w: c.w, h: c.h } }); }); return o; },
   };
+  // een spel met verschillende soorten vragen door elkaar (herhaling per wereld)
+  const MIX = { mix7: ["wasl", "losse"], mix8: ["zon", "lam"], mix9: ["noen", "haa", "lam", "wasl", "losse", "zon", "symbool"] };
   const CHOICES = {
     noen: [
       { id: "izhaar", ar: "إِظْهَار", sign: "نْ", nl: "Izhaar: soekoen, duidelijk" },
@@ -46,35 +66,66 @@
     ],
     haa: [{ id: "waaw", ar: "هُۥ", sign: "", nl: "Kleine waaw" }, { id: "yaa", ar: "هِۦ", sign: "", nl: "Kleine yaa" }],
     lam: [{ id: "maan", ar: "اَلْ", sign: "🌙", nl: "Maan-lam: je hoort de lam" }, { id: "zon", ar: "اَلـّ", sign: "☀️", nl: "Zon-lam: je hoort de lam niet" }],
+    wasl: [{ id: "spoken", ar: "اُذْكُرْ", sign: "", nl: "Je zegt de alif: er staat geen letter voor" }, { id: "silent", ar: "وَاذْكُرْ", sign: "", nl: "Je zegt de alif niet: er staat een letter voor" }],
+    losse: LOSSE.map((t, i) => ({ id: "l" + (i + 1), ar: t, sign: "", nl: "" })),
+    zon: [{ id: "maan", ar: "الْ", sign: "🌙", nl: "Maan-letter: je hoort de lam" }, { id: "zon", ar: "الـّ", sign: "☀️", nl: "Zon-letter: de lam verdwijnt" }],
+    symbool: [
+      { id: "sw", ar: "ۥ", sign: "", nl: "Kleine waaw" }, { id: "sy", ar: "ۦ", sign: "", nl: "Omgekeerde yaa" },
+      { id: "ss", ar: "س", sign: "", nl: "Kleine seen" }, { id: "sn", ar: "ن", sign: "", nl: "Kleine noen" },
+      { id: "sa", ar: "ا ۠", sign: "", nl: "Ronde soekoen op de alif" },
+    ],
   };
   const TXT = {
     noen: ["Welke regel hoor je?", "Luister goed naar de noen of de tanwien en kies de regel."],
     haa: ["Welk teken komt na de haa?", "Luister naar de haa en kies de kleine waaw of de kleine yaa."],
     lam: ["Maan-lam of zon-lam?", "Luister: hoor je de lam van ال, of niet?"],
+    wasl: ["Hoor je de alif?", "Luister naar het begin van het woord: zeg je de alif, of staat er een letter voor?"],
+    losse: ["Welke losse letters?", "Luister en kies de losse letters die je hoort."],
+    zon: ["Zon- of maan-letter?", "Kijk naar de letter en luister: verdwijnt de lam van ال (zon) of hoor je hem (maan)?"],
+    symbool: ["Welk teken is dit?", "Kijk naar het plaatje en kies het teken uit de Koran."],
   };
-  // Wereld 5 (Lichtstad) en wereld 6 (Mistbos) hebben opdrachten met dit spel; "sub" = welke regels meedoen (bijv. izhaar_idghaam), "1" = alle.
-  const HUBS = ["light_city", "forest_mist"];
+  const KINDS = ["noen", "haa", "lam", "wasl", "losse", "zon", "symbool", "mix7", "mix8", "mix9"];
+  // Opdrachten in de werelden 5 t/m 9 met dit spel; "sub" = welke regels meedoen (bijv. izhaar_idghaam), "1" = alle.
+  const HUBS = ["light_city", "forest_mist", "star_sky", "sunmoon_isle", "quran_library"];
   const levelFor = (k, sub) => { for (const id of HUBS) { const w = window.GAME.worlds.find((x) => x.id === id), lv = w && w.levels.find((l) => l.game === k && (l.rules || "1") === sub); if (lv) return { w, lv }; } return null; };
   const backHash = () => { const f = levelFor(kind, sub); return "#/spel/wereld/" + (f ? f.w.id : "light_city"); };
-  const ROUTE = /^#\/gamestage\/(noen|haa|lam)(\/[\w-]+)?/;
+  const ROUTE = new RegExp(`^#/gamestage/(${KINDS.join("|")})(/[\\w-]+)?`);
 
-  // het vakje uit het boek, uitgesneden uit de pagina-afbeelding
+  // het vakje uit het boek (of de uitsnede van de pagina), uitgesneden uit de pagina-afbeelding
   function tileHtml(it) {
+    if (it.show) return `<span class="kt-verse"><span class="kt-ar" lang="ar" dir="rtl" style="font-size:64px">${it.show}</span><span class="kt-verse-rule">✔ ${(CHOICES[it.kind].find((c) => c.id === it.answer) || {}).nl || ""}</span></span>`;
     const p = window.BOOK.pages.find((x) => x.n === it.lesson);
-    const t = p && p.tiles.find((x) => x.id === `p${it.lesson}_${pad(it.k)}`);
+    const t = it.crop ? it.crop : p && p.tiles.find((x) => x.id === `p${it.lesson}_${pad(it.k)}`);
     if (!t) return "";
     const ratio = (t.w * 874) / (t.h * 1241);
-    const rule = (CHOICES[kind].find((c) => c.id === it.answer) || {}).nl || "";
-    return `<span class="kt-verse"><span class="kt-tile" style="aspect-ratio:${ratio.toFixed(3)};width:${Math.min(84, ratio * 24).toFixed(0)}vw;background-image:url(${p.image});background-size:${(100 / t.w).toFixed(2)}% ${(100 / t.h).toFixed(2)}%;background-position:${((t.x / (1 - t.w)) * 100).toFixed(2)}% ${((t.y / (1 - t.h)) * 100).toFixed(2)}%"></span><span class="kt-verse-rule">✔ ${rule}</span></span>`;
+    const rule = (CHOICES[it.kind].find((c) => c.id === it.answer) || {}).nl || "";
+    const fx = t.w >= 1 ? 0 : (t.x / (1 - t.w)) * 100, fy = t.h >= 1 ? 0 : (t.y / (1 - t.h)) * 100;
+    return `<span class="kt-verse"><span class="kt-tile" style="aspect-ratio:${ratio.toFixed(3)};width:${Math.min(84, ratio * 24).toFixed(0)}vw;background-image:url(${p.image});background-size:${(100 / t.w).toFixed(2)}% ${(100 / t.h).toFixed(2)}%;background-position:${fx.toFixed(2)}% ${fy.toFixed(2)}%"></span><span class="kt-verse-rule">✔ ${rule}</span></span>`;
   }
-  function buildMissions(kind) {
-    let pools = POOLS[kind](), keys = Object.keys(pools);
-    const [, pi, pn] = sub.split("-"), only = rulesOf().filter((x) => pools[x]);
+  const rulesOf = () => sub.split("-")[0].split("_");
+  // n opdrachten voor één soort; per opdracht de antwoordkeuzes
+  function missionsOf(k, n, rules, pi, pn) {
+    let pools = POOLS[k](), keys = Object.keys(pools);
+    const only = (rules || []).filter((x) => pools[x]);
     if (only.length) { pools = Object.fromEntries(only.map((x) => [x, pools[x]])); keys = only; }
     // deel i van n: elke regel levert een eigen stuk van zijn vakjes, zodat elk niveau andere vakjes heeft
     if (pi && pn) pools = Object.fromEntries(keys.map((x) => [x, pools[x].slice(Math.floor((+pi - 1) * pools[x].length / +pn), Math.floor(+pi * pools[x].length / +pn))]));
-    const total = kind === "noen" ? 8 : 8;
-    return shuffle(keys.flatMap((k) => shuffle(pools[k]).slice(0, Math.ceil(total / keys.length)))).slice(0, total);
+    const picked = shuffle(keys.flatMap((x) => shuffle(pools[x]).slice(0, Math.ceil(n / keys.length)))).slice(0, n);
+    const all = CHOICES[k], base = only.length ? all.filter((c) => only.includes(c.id)) : all;
+    return picked.filter((m) => m.audio !== undefined || m.show || m.crop || m.lesson).map((m) => {
+      let choices = base.length ? base : all;
+      if (k === "losse") choices = shuffle(all.filter((c) => c.id !== m.answer)).slice(0, 3).concat(all.find((c) => c.id === m.answer));
+      if (k === "losse") choices = shuffle(choices);
+      return { ...m, kind: k, choices };
+    });
+  }
+  function buildMissions(k) {
+    const [, pi, pn] = sub.split("-");
+    if (MIX[k]) {
+      const per = Math.ceil(8 / MIX[k].length);
+      return shuffle(MIX[k].flatMap((x) => missionsOf(x, per))).slice(0, 8);
+    }
+    return missionsOf(k, 8, rulesOf(), pi, pn);
   }
 
   let sub = "1", kind = null, epoch = 0, profileId = null, missions = [], mi = 0, solved = [], helped = false, wrong = 0, started = 0, busy = false;
@@ -85,8 +136,6 @@
     if (s && s.dataset.owner === "tekens") { s.hidden = true; s.innerHTML = ""; delete s.dataset.owner; }
     window.AudioManager.stop();
   }
-  const rulesOf = () => sub.split("-")[0].split("_");
-  const choicesNow = () => { const only = rulesOf(), all = CHOICES[kind], f = all.filter((c) => only.includes(c.id)); return f.length ? f : all; };
   function setup(k, sb) {
     const pid = store.get("gp_active", null);
     if (!pid) { location.hash = "#/spel"; return; }
@@ -99,20 +148,19 @@
         <header class="chase-head">
           <button id="ktBack" class="g-icon-btn" aria-label="Terug"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button id="ktReplay" class="chase-replay" aria-label="Luister opnieuw">🔊</button>
-          <div class="chase-instr"><span class="chase-instr-text">${TXT[k][0]}</span></div>
+          <div class="chase-instr"><span class="chase-instr-text" id="ktInstr" lang="nl" dir="ltr"></span></div>
           <button id="ktHelp" class="chase-replay sling-help" aria-label="Help mij">💡</button>
           <div class="chase-dots" id="ktDots"></div>
         </header>
         <div class="chase-field kd-field of-field">
           <button id="ktPrompt" class="kd-word of-prompt is-ear" type="button"></button>
-          <div class="kt-grid">${choicesNow().map((c) => `<button type="button" class="of-choice kt-choice" data-id="${c.id}"><span class="kt-ar" lang="ar" dir="rtl">${c.sign ? `<i>${c.sign}</i> ` : ""}${c.ar}</span><small>${c.nl}</small></button>`).join("")}</div>
+          <div class="kt-grid" id="ktGrid"></div>
         </div>
-        <div class="sling-hint">${TXT[k][1]}</div>
+        <div class="sling-hint" id="ktHint" lang="nl" dir="ltr"></div>
         <div class="chase-overlay" id="ktOverlay" hidden></div>
       </div>`;
     $("ktBack").onclick = () => { location.hash = backHash(); };
     $("ktReplay").onclick = play; $("ktPrompt").onclick = play; $("ktHelp").onclick = () => help();
-    section.querySelectorAll(".kt-choice").forEach((b) => (b.onclick = () => pick(b)));
     restart();
   }
   // Lichtstad (wereld 5): een uitgespeeld spel telt als gehaald niveau. Sterren: 3 = bijna foutloos, 2 = redelijk, 1 = gehaald.
@@ -129,18 +177,21 @@
   }
   function restart() { missions = buildMissions(kind); mi = 0; solved = []; dots(); start(); }
   function dots() { const el = $("ktDots"); if (el) el.innerHTML = missions.map((_, i) => `<i class="${i < solved.length ? "done" : ""}"></i>`).join(""); }
-  const play = () => (missions[mi] ? window.AudioManager.playLearningAudio(missions[mi].audio) : Promise.resolve());
+  const play = () => (missions[mi] && missions[mi].audio ? window.AudioManager.playLearningAudio(missions[mi].audio) : Promise.resolve());
   function start() {
     helped = false; wrong = 0; busy = false; started = performance.now();
-    $("ktPrompt").innerHTML = "👂"; $("ktPrompt").classList.add("is-ear"); $("ktPrompt").classList.remove("is-verse");
-    $("gamestage").querySelectorAll(".kt-choice").forEach((b) => b.classList.remove("is-right", "is-wrong", "is-help"));
-    window.__testVraag = `${kind}: les ${missions[mi].lesson}, vakje ${missions[mi].k}`;
+    const m = missions[mi];
+    $("ktInstr").textContent = TXT[m.kind][0]; $("ktHint").textContent = TXT[m.kind][1];
+    $("ktPrompt").innerHTML = m.show ? `<span lang="ar" dir="rtl" style="font-size:72px">${m.show}</span>` : "👂"; $("ktPrompt").classList.toggle("is-ear", !m.show); $("ktPrompt").classList.remove("is-verse");
+    $("ktGrid").innerHTML = m.choices.map((c) => `<button type="button" class="of-choice kt-choice" data-id="${c.id}"><span class="kt-ar" lang="ar" dir="rtl">${c.sign ? `<i>${c.sign}</i> ` : ""}${c.ar}</span>${c.nl ? `<small lang="nl" dir="ltr">${c.nl}</small>` : ""}</button>`).join("");
+    $("ktGrid").querySelectorAll(".kt-choice").forEach((b) => (b.onclick = () => pick(b)));
+    window.__testVraag = `${m.kind}: les ${m.lesson || "-"}, vakje ${m.k || m.show || "-"}`;
     play();
   }
   async function pick(b) {
     if (busy || !kind) return;
     busy = true; const my = epoch, m = missions[mi], ok = b.dataset.id === m.answer;
-    recordAttempt(profileId, { game: kind, target: m.answer, selectedLetter: b.dataset.id, correct: ok, helped, mission: mi + 1, responseTimeMs: Math.round(performance.now() - started), timestamp: Date.now() });
+    recordAttempt(profileId, { game: m.kind, target: m.answer, selectedLetter: b.dataset.id, correct: ok, helped, mission: mi + 1, responseTimeMs: Math.round(performance.now() - started), timestamp: Date.now() });
     if (!ok) {
       wrong++; b.classList.add("is-wrong"); MG.fx.boing(); MG.sfx("no");
       await MG.wait(700); b.classList.remove("is-wrong");

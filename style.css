@@ -1103,3 +1103,10 @@ html[dir="rtl"] .splash-kicker { font-family: "Amiri", serif; font-size: 18px; l
 .g-big-letter.has-mark { display: grid; place-items: center; font-size: calc(var(--arabic-hero) * .78); line-height: 1.45; padding-top: .12em; overflow: hidden; }
 .g-q-ref.has-mark { font-size: clamp(46px, 11.5vw, 72px); line-height: 1.6; padding-top: .1em; overflow: hidden; }
 .g-opt { overflow: hidden; }
+
+/* kaartkop van wereld 5 t/m 9 (anders doorzichtig en onleesbaar) */
+.g-theme-light { background: linear-gradient(160deg, #5a3a10, #b9791f 55%, #ffe08a 130%); }
+.g-theme-forest { background: linear-gradient(160deg, #163d33, #2f7a62 55%, #6fb99a 130%); }
+.g-theme-stars { background: linear-gradient(160deg, #1b1650, #3b46a8 55%, #b58ae0 130%); }
+.g-theme-sunmoon { background: linear-gradient(160deg, #2b2a66, #7a5fc0 55%, #ffb38a 130%); }
+.g-theme-library { background: linear-gradient(160deg, #123d4a, #1f8a60 55%, #f2d98a 130%); }

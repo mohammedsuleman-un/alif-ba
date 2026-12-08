@@ -416,3 +416,68 @@ window.GAME.chapters = [
   G.badges.mist_master = { icon: "🌲", ar: "بطل غابة الضباب", nl: "Meester van het Mistbos", en: "Misty forest master", tr: "Sisli orman ustası" };
   const ch6 = G.chapters.find((c) => c.id === "ch6"); if (ch6) ch6.areas = ["forest_mist"];
 })();
+
+// ---------- Wereld 7, 8 en 9: Sterrenhemel, Zon- en maaneiland, Koranbibliotheek ----------
+// Zelfde opzet als wereld 5 en 6 (opdrachten met een spel uit koran-tekens.js). Wereld 7: hamzat al-wasl (les 33) en de losse letters (les 35).
+// Wereld 8: zon- en maanletters (letters met opname) en de lam-vakjes (les 36 en 37). Wereld 9: de tekens uit de Koran (les 38 en 39) en herhaling van alles.
+// LET OP: de indeling per vakje en de uitsneden van de tekens moeten door een docent worden nagekeken.
+(() => {
+  const G = window.GAME;
+  const T = (ar, nl, en, tr) => ({ ar, nl, en, tr });
+  const lv = (game, rules, title, extra) => ({ n: 0, letters: [], review: [], types: [], count: 8, game, rules, title, ...extra });
+  const number = (arr) => arr.map((l, i) => ({ ...l, n: i + 1 }));
+  const withNr = (t, i) => T(t.ar + " " + i, t.nl + " " + i, t.en + " " + i, t.tr + " " + i);
+  const part = (game, rules, base, i, n) => lv(game, `${rules}-${i}-${n}`, withNr(base, i));
+
+  // wereld 7
+  const WASL = T("همزة الوصل", "Hamzat al-wasl", "Hamzat al-wasl", "Hemze-i vasl"), LOS = T("الحروف المقطعة", "Losse letters", "Disconnected letters", "Mukattaa harfleri");
+  G.worlds.push({
+    id: "star_sky", theme: "stars", requires: "forest_mist",
+    title: T("سماء النجوم", "Sterrenhemel", "Starry sky", "Yıldızlı gökyüzü"),
+    subtitle: T("همزة الوصل والحروف المقطعة", "Hamzat al-wasl en losse letters", "Hamzat al-wasl & disconnected letters", "Hemze-i vasl ve mukattaa harfleri"),
+    letters: [], badge: "star_master",
+    levels: number([
+      part("wasl", "spoken_silent", WASL, 1, 2), part("wasl", "spoken_silent", WASL, 2, 2),
+      part("losse", "losse", LOS, 1, 2), part("losse", "losse", LOS, 2, 2),
+      lv("wasl", "1", T("همزة الوصل: الكل", "Hamzat al-wasl: alles", "Hamzat al-wasl: all", "Hemze-i vasl: hepsi")),
+      lv("losse", "1", T("الحروف المقطعة: الكل", "Losse letters: alles", "Disconnected letters: all", "Mukattaa harfleri: hepsi")),
+      lv("mix7", "1", T("تحدي السماء", "Sterrenhemel-uitdaging", "Starry sky challenge", "Yıldızlı gökyüzü meydan okuması"), { challenge: true, badge: "star_master" }),
+    ]),
+  });
+  G.badges.star_master = { icon: "⭐", ar: "بطل سماء النجوم", nl: "Meester van de Sterrenhemel", en: "Starry sky master", tr: "Yıldızlı gökyüzü ustası" };
+
+  // wereld 8
+  const ZON = T("حروف شمسية وقمرية", "Zon- en maanletters", "Sun and moon letters", "Şemsi ve kameri harfler"), LAM = T("اللام القمرية والشمسية", "Maan- en zon-lam", "Moon and sun lam", "Kameri ve şemsi lam");
+  G.worlds.push({
+    id: "sunmoon_isle", theme: "sunmoon", requires: "star_sky",
+    title: T("جزيرة الشمس والقمر", "Zon- en maaneiland", "Sun and moon island", "Güneş ve ay adası"),
+    subtitle: T("اللام القمرية والشمسية", "Zon- en maanletters", "Sun and moon letters", "Şemsi ve kameri lam"),
+    letters: [], badge: "sunmoon_master",
+    levels: number([
+      ...[1, 2, 3, 4].map((i) => part("zon", "maan_zon", ZON, i, 4)),
+      lv("zon", "1", T("كل الحروف", "Alle letters", "All the letters", "Tüm harfler")),
+      part("lam", "maan_zon", LAM, 1, 2), part("lam", "maan_zon", LAM, 2, 2),
+      lv("mix8", "1", T("شمس وقمر", "Zon en maan door elkaar", "Sun and moon mixed", "Güneş ve ay karışık")),
+      lv("mix8", "2", T("تحدي الجزيرة", "Eiland-uitdaging", "Island challenge", "Ada meydan okuması"), { challenge: true, badge: "sunmoon_master" }),
+    ]),
+  });
+  G.badges.sunmoon_master = { icon: "🌙", ar: "بطل الشمس والقمر", nl: "Meester van zon en maan", en: "Sun and moon master", tr: "Güneş ve ay ustası" };
+
+  // wereld 9
+  G.worlds.push({
+    id: "quran_library", theme: "library", requires: "sunmoon_isle",
+    title: T("مكتبة القرآن", "Koranbibliotheek", "Qur'an library", "Kur'an kütüphanesi"),
+    subtitle: T("رموز القرآن", "Koransymbolen", "Qur'an symbols", "Kur'an işaretleri"),
+    letters: [], badge: "library_master",
+    levels: number([
+      lv("symbool", "sw_sy_sn_ss", T("رموز القرآن ١", "Koransymbolen 1", "Qur'an symbols 1", "Kur'an işaretleri 1")),
+      lv("symbool", "sa_ss", T("رموز القرآن ٢", "Koransymbolen 2", "Qur'an symbols 2", "Kur'an işaretleri 2")),
+      lv("symbool", "1", T("كل الرموز", "Alle symbolen", "All the symbols", "Tüm işaretler")),
+      lv("mix9", "1", T("مراجعة ١", "Herhaling 1", "Review 1", "Tekrar 1")),
+      lv("mix9", "2", T("مراجعة ٢", "Herhaling 2", "Review 2", "Tekrar 2")),
+      lv("mix9", "3", T("تحدي المكتبة", "Bibliotheek-uitdaging", "Library challenge", "Kütüphane meydan okuması"), { challenge: true, badge: "library_master" }),
+    ]),
+  });
+  G.badges.library_master = { icon: "📖", ar: "بطل مكتبة القرآن", nl: "Meester van de Koranbibliotheek", en: "Qur'an library master", tr: "Kur'an kütüphanesi ustası" };
+  [["ch7", "star_sky"], ["ch8", "sunmoon_isle"], ["ch9", "quran_library"]].forEach(([c, id]) => { const ch = G.chapters.find((x) => x.id === c); if (ch) ch.areas = [id]; });
+})();

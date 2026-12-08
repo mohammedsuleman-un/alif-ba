@@ -68,7 +68,19 @@
     { key: "haa", hash: "#/gamestage/haa/1", icon: "🕌", world5: true, only3: true,
       title: { nl: "De haa", en: "The ha", ar: "هاء الضمير", tr: "Zamir ha" },
       sub: { nl: "Kleine waaw of kleine yaa na de haa?", en: "Small waw or small ya after the ha?", ar: "واو صغيرة أم ياء صغيرة بعد الهاء؟", tr: "Ha'dan sonra küçük vav mı küçük ye mi?" } },
-    { key: "lam", hash: "#/gamestage/lam/1", icon: "🌙", world5: true, only3: true,
+    { key: "wasl", hash: "#/gamestage/wasl/1", icon: "⭐", world7: true, only3: true,
+      title: { nl: "Hamzat al-wasl", en: "Hamzat al-wasl", ar: "همزة الوصل", tr: "Hemze-i vasl" },
+      sub: { nl: "Hoor je de alif aan het begin?", en: "Do you hear the alif at the start?", ar: "هل تسمع الألف في أول الكلمة؟", tr: "Başta elif'i duyuyor musun?" } },
+    { key: "losse", hash: "#/gamestage/losse/1", icon: "🔤", world7: true, only3: true,
+      title: { nl: "Losse letters", en: "Disconnected letters", ar: "الحروف المقطعة", tr: "Mukattaa harfleri" },
+      sub: { nl: "Welke losse letters hoor je?", en: "Which disconnected letters do you hear?", ar: "أيّ حروف مقطعة تسمع؟", tr: "Hangi mukattaa harflerini duyuyorsun?" } },
+    { key: "zon", hash: "#/gamestage/zon/1", icon: "☀️", world8: true, only3: true,
+      title: { nl: "Zon of maan", en: "Sun or moon", ar: "شمسية أم قمرية", tr: "Güneş mi ay mı" },
+      sub: { nl: "Is dit een zon- of een maanletter?", en: "Is this a sun or a moon letter?", ar: "هل هذا حرف شمسي أم قمري؟", tr: "Bu şemsi mi kameri harf mi?" } },
+    { key: "symbool", hash: "#/gamestage/symbool/1", icon: "📖", world9: true, only3: true,
+      title: { nl: "Koransymbolen", en: "Qur'an symbols", ar: "رموز القرآن", tr: "Kur'an işaretleri" },
+      sub: { nl: "Welk teken uit de Koran is dit?", en: "Which Qur'an sign is this?", ar: "أيّ رمز من القرآن هذا؟", tr: "Bu hangi Kur'an işareti?" } },
+    { key: "lam", hash: "#/gamestage/lam/1", icon: "🌙", world5: true, world8: true, only3: true,
       title: { nl: "Maan- of zon-lam", en: "Moon or sun lam", ar: "اللام القمرية والشمسية", tr: "Kameri mi şemsi mi" },
       sub: { nl: "Hoor je de lam van ال, of niet?", en: "Do you hear the lam of ال or not?", ar: "هل تسمع لام ال أم لا؟", tr: "ال'deki lam'ı duyuyor musun?" } },
     { key: "noen", hash: "#/gamestage/noen/1", icon: "🌫️", world6: true, only3: true,
@@ -98,8 +110,8 @@
     if (MG0) MG0.setWorld(wn >= 4 ? "echo" : wn === 3 ? "long" : wn === 2 ? "harakat" : "oasis"); // wereld 2/3 komen met ?w=2 / ?w=3, anders wereld 1
     activeWorld = wn;
     const harakat = !!(MG0 && MG0.isHarakat());
-    const list = GAMES.filter((g) => wn === 6 ? g.world6 : wn === 5 ? g.world5 : wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
-    const back = wn === 6 ? "#/spel/wereld/forest_mist" : wn === 5 ? "#/spel/wereld/light_city" : wn === 4 ? "#/spel/wereld/echo_mountains" : wn === 3 ? "#/spel/wereld/river_long" : MG0 && MG0.isHarakat() ? "#/spel/wereld/flowers_valley" : D.RETURN_HASH;
+    const list = GAMES.filter((g) => wn === 9 ? g.world9 : wn === 8 ? g.world8 : wn === 7 ? g.world7 : wn === 6 ? g.world6 : wn === 5 ? g.world5 : wn === 4 ? g.world4 : wn === 3 ? g.world3 : !g.only3 && (!g.world2 || harakat) && !(g.only1 && harakat));
+    const back = wn === 9 ? "#/spel/wereld/quran_library" : wn === 8 ? "#/spel/wereld/sunmoon_isle" : wn === 7 ? "#/spel/wereld/star_sky" : wn === 6 ? "#/spel/wereld/forest_mist" : wn === 5 ? "#/spel/wereld/light_city" : wn === 4 ? "#/spel/wereld/echo_mountains" : wn === 3 ? "#/spel/wereld/river_long" : MG0 && MG0.isHarakat() ? "#/spel/wereld/flowers_valley" : D.RETURN_HASH;
     const l = GAMES[0].title[lang()] ? lang() : "nl";
     section.hidden = false; section.dataset.owner = "games";
     active = true;
