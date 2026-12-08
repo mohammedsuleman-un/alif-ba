@@ -114,7 +114,7 @@ window.BOOK = {
       { id: "p07_28", x: 0.4305, y: 0.8539, w: 0.1321, h: 0.0906 },
       { id: "p07_29", x: 0.2813, y: 0.8539, w: 0.1286, h: 0.0906 },
     ] },
-    { n: 8, title: "شكل الحروف في آخر الكلمة", nl: "Letters aan het eind van een woord", en: "Letters at the end of a word", image: "pages/p-08.jpg", tiles: [
+    { n: 8, title: "شكل الحروف في آخر الكلمة", nl: "Letters aan het eind van een woord", en: "Letters at the end of a word", image: "pages/p-08.jpg", video: "assets/video/les-04.mp4", tiles: [
       { id: "p08_01", x: 0.7273, y: 0.2729, w: 0.1321, h: 0.0906 },
       { id: "p08_02", x: 0.5780, y: 0.2729, w: 0.1286, h: 0.0906 },
       { id: "p08_03", x: 0.4271, y: 0.2729, w: 0.1321, h: 0.0906 },
