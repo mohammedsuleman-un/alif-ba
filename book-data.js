@@ -145,7 +145,7 @@ window.BOOK = {
       { id: "p08_28", x: 0.4271, y: 0.8539, w: 0.1321, h: 0.0906 },
       { id: "p08_29", x: 0.2779, y: 0.8539, w: 0.1304, h: 0.0906 },
     ] },
-    { n: 9, title: "آخر الكلمة بعد الحروف التي لا تقبل الاتصال", nl: "Woordeinde na letters die niet verbinden", en: "Word endings after non-connecting letters", image: "pages/p-09.jpg", tiles: [
+    { n: 9, title: "آخر الكلمة بعد الحروف التي لا تقبل الاتصال", nl: "Woordeinde na letters die niet verbinden", en: "Word endings after non-connecting letters", image: "pages/p-09.jpg", video: "assets/video/les-05.mp4", tiles: [
       { id: "p09_01", x: 0.7324, y: 0.2669, w: 0.1321, h: 0.0990 },
       { id: "p09_02", x: 0.5832, y: 0.2669, w: 0.1304, h: 0.0990 },
       { id: "p09_03", x: 0.4340, y: 0.2669, w: 0.1304, h: 0.0990 },
