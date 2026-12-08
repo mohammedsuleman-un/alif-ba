@@ -121,7 +121,7 @@
     cancelAnimationFrame(raf); const my = epoch; const t0 = performance.now();
     const tick = (now) => { if (!active || my !== epoch) return; frame((now - t0) / 1000); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
-    playMissionAudio();
+    if (missionIdx === 0 && KH && KH.sub()) { const idx = missionIdx; MG.howTiles("bubbles-how").then((ok) => { if (ok !== false && active && missionIdx === idx) playMissionAudio(); }); } else playMissionAudio();
   }
 
   let W = 0, H = 0;

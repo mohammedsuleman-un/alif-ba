@@ -35,6 +35,34 @@ Korte uitleg bij de spellen van wereld 5 t/m 9, eenmalig per kind (zoals `slings
 
 Eventueel ook: een zin bij elke nieuwe wereld voor het eerste niveau (bijv. "Welkom in de lichtstad! Hier leer je…").
 
-## C. Arabisch (aan het eind)
+## C. Arabisch (jongen en meisje; nog niet in de app, nog niet opgenomen)
 
-Alle zinnen hierboven (A, en B als we die kiezen), met harakat, jongens- en meisjesvorm waar nodig. Daarna in de bestaande Arabische opnamelijst (`OPNAMES_ARABISCH.md`) zetten, **achteraan**, zodat de nummers van de bestaande opnames niet verschuiven.
+Rustvorm zoals in de bestaande lijst: de laatste klinker van elke zin vervalt (sukoen). Alle zinnen moeten door een Arabisch moedertaalspreker worden nagekeken.
+
+| id | Jongen | Meisje |
+|---|---|---|
+| find-word | <span dir="rtl" lang="ar">هَلْ تَسْتَطِيعُ أَنْ تَجِدَ الْكَلِمَةَ الصَّحِيحَةْ؟</span> | <span dir="rtl" lang="ar">هَلْ تَسْتَطِيعِينَ أَنْ تَجِدِي الْكَلِمَةَ الصَّحِيحَةْ؟</span> |
+| world-2 | <span dir="rtl" lang="ar">الْعَالَمُ الثَّانِي: الْحَرَكَاتْ.</span> | <span dir="rtl" lang="ar">(zelfde)</span> |
+| world-3 | <span dir="rtl" lang="ar">الْعَالَمُ الثَّالِثْ: الْمُدُودْ.</span> | <span dir="rtl" lang="ar">(zelfde)</span> |
+| world-4 | <span dir="rtl" lang="ar">الْعَالَمُ الرَّابِعْ: جِبَالُ الصَّدَى.</span> | <span dir="rtl" lang="ar">(zelfde)</span> |
+| world-5 | <span dir="rtl" lang="ar">الْعَالَمُ الْخَامِسْ: مَدِينَةُ النُّورْ.</span> | <span dir="rtl" lang="ar">(zelfde)</span> |
+| world-6 | <span dir="rtl" lang="ar">الْعَالَمُ السَّادِسْ: غَابَةُ الضَّبَابْ.</span> | <span dir="rtl" lang="ar">(zelfde)</span> |
+| world-7 | <span dir="rtl" lang="ar">الْعَالَمُ السَّابِعْ: سَمَاءُ النُّجُومْ.</span> | <span dir="rtl" lang="ar">(zelfde)</span> |
+| world-8 | <span dir="rtl" lang="ar">الْعَالَمُ الثَّامِنْ: جَزِيرَةُ الشَّمْسِ وَالْقَمَرْ.</span> | <span dir="rtl" lang="ar">(zelfde)</span> |
+| world-9 | <span dir="rtl" lang="ar">الْعَالَمُ التَّاسِعْ: مَكْتَبَةُ الْقُرْآنْ.</span> | <span dir="rtl" lang="ar">(zelfde)</span> |
+| welcome-5 | <span dir="rtl" lang="ar">مَرْحَبًا بِكَ فِي مَدِينَةِ النُّورْ! هُنَا تَقْرَأُ كَلِمَاتٍ مِنَ الْكِتَابِ وَتَتَعَلَّمُ الْهَاءَ مَعَ وَاوٍ صَغِيرَةٍ أَوْ يَاءٍ صَغِيرَةْ.</span> | <span dir="rtl" lang="ar">مَرْحَبًا بِكِ فِي مَدِينَةِ النُّورْ! هُنَا تَقْرَئِينَ كَلِمَاتٍ مِنَ الْكِتَابِ وَتَتَعَلَّمِينَ الْهَاءَ مَعَ وَاوٍ صَغِيرَةٍ أَوْ يَاءٍ صَغِيرَةْ.</span> |
+| welcome-6 | <span dir="rtl" lang="ar">مَرْحَبًا بِكَ فِي غَابَةِ الضَّبَابْ! هُنَا تَتَعَلَّمُ أَحْكَامَ النُّونِ: الْإِظْهَارَ وَالْإِدْغَامَ وَالْإِخْفَاءَ وَالْإِقْلَابْ.</span> | <span dir="rtl" lang="ar">مَرْحَبًا بِكِ فِي غَابَةِ الضَّبَابْ! هُنَا تَتَعَلَّمِينَ أَحْكَامَ النُّونِ: الْإِظْهَارَ وَالْإِدْغَامَ وَالْإِخْفَاءَ وَالْإِقْلَابْ.</span> |
+| welcome-7 | <span dir="rtl" lang="ar">مَرْحَبًا بِكَ فِي سَمَاءِ النُّجُومْ! هُنَا تَتَعَلَّمُ الْأَلِفَ فِي أَوَّلِ الْكَلِمَةِ وَالْحُرُوفَ الْمُقَطَّعَةْ.</span> | <span dir="rtl" lang="ar">مَرْحَبًا بِكِ فِي سَمَاءِ النُّجُومْ! هُنَا تَتَعَلَّمِينَ الْأَلِفَ فِي أَوَّلِ الْكَلِمَةِ وَالْحُرُوفَ الْمُقَطَّعَةْ.</span> |
+| welcome-8 | <span dir="rtl" lang="ar">مَرْحَبًا بِكَ فِي جَزِيرَةِ الشَّمْسِ وَالْقَمَرْ! هُنَا تَتَعَلَّمُ الْحُرُوفَ الشَّمْسِيَّةَ وَالْحُرُوفَ الْقَمَرِيَّةْ.</span> | <span dir="rtl" lang="ar">مَرْحَبًا بِكِ فِي جَزِيرَةِ الشَّمْسِ وَالْقَمَرْ! هُنَا تَتَعَلَّمِينَ الْحُرُوفَ الشَّمْسِيَّةَ وَالْحُرُوفَ الْقَمَرِيَّةْ.</span> |
+| welcome-9 | <span dir="rtl" lang="ar">مَرْحَبًا بِكَ فِي مَكْتَبَةِ الْقُرْآنْ! هُنَا تَتَعَلَّمُ الْعَلَامَاتِ الَّتِي فِي الْقُرْآنْ.</span> | <span dir="rtl" lang="ar">مَرْحَبًا بِكِ فِي مَكْتَبَةِ الْقُرْآنْ! هُنَا تَتَعَلَّمِينَ الْعَلَامَاتِ الَّتِي فِي الْقُرْآنْ.</span> |
+| quiz-how | <span dir="rtl" lang="ar">اِسْتَمِعْ جَيِّدًا وَاخْتَرِ الْجَوَابَ الصَّحِيحْ.</span> | <span dir="rtl" lang="ar">اِسْتَمِعِي جَيِّدًا وَاخْتَارِي الْجَوَابَ الصَّحِيحْ.</span> |
+| memory-how | <span dir="rtl" lang="ar">اِلْمَسْ صَوْتًا وَاسْتَمِعْ، ثُمَّ اِلْمَسِ الْبِطَاقَةَ الَّتِي تُنَاسِبُهْ.</span> | <span dir="rtl" lang="ar">اِلْمَسِي صَوْتًا وَاسْتَمِعِي، ثُمَّ اِلْمَسِي الْبِطَاقَةَ الَّتِي تُنَاسِبُهْ.</span> |
+| zoek-how | <span dir="rtl" lang="ar">اِلْمَسْ كُلَّ الْبِطَاقَاتِ الَّتِي تُنَاسِبُ الْقَاعِدَةْ.</span> | <span dir="rtl" lang="ar">اِلْمَسِي كُلَّ الْبِطَاقَاتِ الَّتِي تُنَاسِبُ الْقَاعِدَةْ.</span> |
+| vloot-how | <span dir="rtl" lang="ar">اِسْتَمِعْ إِلَى الْكَلِمَةِ وَاِلْمَسِ الْقَارِبَ الَّذِي عَلَيْهِ الْبِطَاقَةُ الصَّحِيحَةْ.</span> | <span dir="rtl" lang="ar">اِسْتَمِعِي إِلَى الْكَلِمَةِ وَاِلْمَسِي الْقَارِبَ الَّذِي عَلَيْهِ الْبِطَاقَةُ الصَّحِيحَةْ.</span> |
+| bridge-tiles-how | <span dir="rtl" lang="ar">أَكْمِلِ الصَّفَّ. ضَعِ الْبِطَاقَاتِ النَّاقِصَةَ عَلَى الْجِسْرْ.</span> | <span dir="rtl" lang="ar">أَكْمِلِي الصَّفَّ. ضَعِي الْبِطَاقَاتِ النَّاقِصَةَ عَلَى الْجِسْرْ.</span> |
+| bubbles-how | <span dir="rtl" lang="ar">اِسْتَمِعْ وَأَصِبِ الْفُقَّاعَةَ الَّتِي عَلَيْهَا الْبِطَاقَةُ الصَّحِيحَةْ.</span> | <span dir="rtl" lang="ar">اِسْتَمِعِي وَأَصِيبِي الْفُقَّاعَةَ الَّتِي عَلَيْهَا الْبِطَاقَةُ الصَّحِيحَةْ.</span> |
+| harbor-how | <span dir="rtl" lang="ar">اِسْتَمِعْ وَأَبْحِرْ إِلَى الرَّصِيفِ الَّذِي عَلَيْهِ الْبِطَاقَةُ الصَّحِيحَةْ.</span> | <span dir="rtl" lang="ar">اِسْتَمِعِي وَأَبْحِرِي إِلَى الرَّصِيفِ الَّذِي عَلَيْهِ الْبِطَاقَةُ الصَّحِيحَةْ.</span> |
+| stones-how | <span dir="rtl" lang="ar">اِسْتَمِعْ وَاقْفِزْ عَلَى الْحَجَرِ الَّذِي عَلَيْهِ الْبِطَاقَةُ الصَّحِيحَةْ.</span> | <span dir="rtl" lang="ar">اِسْتَمِعِي وَاقْفِزِي عَلَى الْحَجَرِ الَّذِي عَلَيْهِ الْبِطَاقَةُ الصَّحِيحَةْ.</span> |
+| slingshot-how-tiles | <span dir="rtl" lang="ar">اِسْحَبِ الْحَجَرَ إِلَى الْخَلْفِ ثُمَّ اُتْرُكْهْ. أَصِبِ الْفَانُوسَ الَّذِي عَلَيْهِ الْبِطَاقَةُ الصَّحِيحَةْ!</span> | <span dir="rtl" lang="ar">اِسْحَبِي الْحَجَرَ إِلَى الْخَلْفِ ثُمَّ اُتْرُكِيهْ. أَصِيبِي الْفَانُوسَ الَّذِي عَلَيْهِ الْبِطَاقَةُ الصَّحِيحَةْ!</span> |
+| photo-how-tiles | <span dir="rtl" lang="ar">قَرِّبِ الصُّورَةَ وَصَوِّرِ الْبِطَاقَةَ الصَّحِيحَةْ.</span> | <span dir="rtl" lang="ar">قَرِّبِي الصُّورَةَ وَصَوِّرِي الْبِطَاقَةَ الصَّحِيحَةْ.</span> |
+| diver-intro-tiles | <span dir="rtl" lang="ar">اِسْبَحْ إِلَى الْأَصْدَافِ وَخُذِ اللُّؤْلُؤَةَ الَّتِي عَلَيْهَا الْبِطَاقَةُ الصَّحِيحَةْ. أَحْضِرِ اللَّآلِئَ إِلَى الصَّدَفَةِ الْكَبِيرَةْ.</span> | <span dir="rtl" lang="ar">اِسْبَحِي إِلَى الْأَصْدَافِ وَخُذِي اللُّؤْلُؤَةَ الَّتِي عَلَيْهَا الْبِطَاقَةُ الصَّحِيحَةْ. أَحْضِرِي اللَّآلِئَ إِلَى الصَّدَفَةِ الْكَبِيرَةْ.</span> |

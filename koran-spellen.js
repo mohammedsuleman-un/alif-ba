@@ -76,6 +76,7 @@
     $("ksBack").onclick = () => { location.hash = backHash(); };
     $("ksHelp").onclick = () => help();
     restart();
+    window.AudioManager.playOnce(k + "-how");
   }
   function restart() {
     rounds = kind === "memory" ? buildMemory() : buildZoek();

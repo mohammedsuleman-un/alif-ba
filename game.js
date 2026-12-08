@@ -1057,7 +1057,13 @@
       camMinX = Math.min(0, vw - stageW); camMinY = Math.min(0, vh - stageH);
       setCam(tx, ty);
     };
-    sayOnceWhenFree("world-map-start");
+    const WELCOME = { light_city: "welcome-5", forest_mist: "welcome-6", star_sky: "welcome-7", sunmoon_isle: "welcome-8", quran_library: "welcome-9" };
+    if (WELCOME[world.id]) {
+      // eerst de welkomstzin (eenmalig), daarna "tik op jouw niveau"
+      let tries = 0;
+      const go = () => { if (AudioManager.isBusy() && tries++ < 20) return setTimeout(go, 200); AudioManager.playOnce(WELCOME[world.id]).then((ok) => { if (ok !== false) AudioManager.playOnce("world-map-start"); }); };
+      setTimeout(go, 400);
+    } else sayOnceWhenFree("world-map-start");
     requestAnimationFrame(applyCamera);
     window.addEventListener("resize", applyCamera);
   }

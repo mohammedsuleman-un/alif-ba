@@ -43,6 +43,12 @@
     return AM.playInstruction(word ? "find-word" : "find-letter").then((ok) => (ok === false && word && AM.lastError === "not-found" ? true : ok));
   };
 
+  // Eenmalige uitleg per spel. Bij vakjes uit het boek een eigen zin ("...-tiles"); anders de oude.
+  const TILEHOW = { "slingshot-how": "slingshot-how-tiles", "photo-how": "photo-how-tiles", "diver-intro": "diver-intro-tiles", "bridge-how": "bridge-tiles-how" };
+  MG.how = (id) => (sub() && TILEHOW[id] ? TILEHOW[id] : id);
+  // alleen bij vakjes uit het boek (spellen die in wereld 1 t/m 4 geen uitleg hebben)
+  MG.howTiles = (id) => (sub() ? window.AudioManager.playOnce(id) : Promise.resolve(true));
+
   // Phaser-spellen: een vakje als afbeelding (uitsnede van de bladzijde) in plaats van tekst
   const imgs = new Map();
   const pageImg = (src) => { let i = imgs.get(src); if (!i) { i = new Image(); i.src = src; imgs.set(src, i); } return i; };

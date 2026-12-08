@@ -229,7 +229,7 @@
     render();
     resetExplorer();
     // Eerste keer: eerst de uitleg van het spel, daarna de opdracht (letter).
-    if (missionIdx === 0) { const idx = missionIdx; window.AudioManager.playOnce("bridge-how").then((ok) => { if (ok !== false && active && missionIdx === idx) playMissionAudio(); }); } else playMissionAudio();
+    if (missionIdx === 0) { const idx = missionIdx; window.AudioManager.playOnce(MG.how("bridge-how")).then((ok) => { if (ok !== false && active && missionIdx === idx) playMissionAudio(); }); } else playMissionAudio();
   }
 
   function render() {

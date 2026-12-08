@@ -1,0 +1,98 @@
+[
+ {
+  "id": "welcome-5",
+  "nl": "Welkom in de lichtstad! Hier lees je woorden uit het boek en leer je de haa met een kleine waaw of yaa.",
+  "en": "Welcome to the city of light! Here you read words from the book and learn the ha with a small waw or ya.",
+  "tr": "Nur şehrine hoş geldin! Burada kitaptaki kelimeleri okuyacak ve küçük vav veya küçük ye ile gelen ha'yı öğreneceksin."
+ },
+ {
+  "id": "welcome-6",
+  "nl": "Welkom in het mistbos! Hier leer je de regels van de noen: izhaar, idghaam, ikhfaa en iqlaab.",
+  "en": "Welcome to the misty forest! Here you learn the rules of the noon: izhar, idgham, ikhfa and iqlab.",
+  "tr": "Sisli ormana hoş geldin! Burada nun kurallarını öğreneceksin: izhar, idğam, ihfa ve iklab."
+ },
+ {
+  "id": "welcome-7",
+  "nl": "Welkom bij de sterrenhemel! Hier leer je de alif aan het begin van een woord en de losse letters.",
+  "en": "Welcome to the starry sky! Here you learn the alif at the start of a word and the disconnected letters.",
+  "tr": "Yıldızlı gökyüzüne hoş geldin! Burada kelimenin başındaki elifi ve mukattaa harflerini öğreneceksin."
+ },
+ {
+  "id": "welcome-8",
+  "nl": "Welkom op het zon- en maaneiland! Hier leer je de zonletters en de maanletters.",
+  "en": "Welcome to the sun and moon island! Here you learn the sun letters and the moon letters.",
+  "tr": "Güneş ve ay adasına hoş geldin! Burada güneş harflerini ve ay harflerini öğreneceksin."
+ },
+ {
+  "id": "welcome-9",
+  "nl": "Welkom in de koranbibliotheek! Hier leer je de tekens die in de Koran staan.",
+  "en": "Welcome to the Qur'an library! Here you learn the signs that appear in the Qur'an.",
+  "tr": "Kur'an kütüphanesine hoş geldin! Burada Kur'an'da bulunan işaretleri öğreneceksin."
+ },
+ {
+  "id": "quiz-how",
+  "nl": "Luister goed en kies het juiste antwoord.",
+  "en": "Listen carefully and choose the right answer.",
+  "tr": "İyi dinle ve doğru cevabı seç."
+ },
+ {
+  "id": "memory-how",
+  "nl": "Tik een geluid, luister, en tik dan het vakje dat erbij hoort.",
+  "en": "Tap a sound, listen, and then tap the card that goes with it.",
+  "tr": "Bir sese dokun, dinle, sonra ona uyan karta dokun."
+ },
+ {
+  "id": "zoek-how",
+  "nl": "Tik alle vakjes die bij de regel horen.",
+  "en": "Tap all the cards that go with the rule.",
+  "tr": "Kurala uyan tüm kartlara dokun."
+ },
+ {
+  "id": "vloot-how",
+  "nl": "Luister naar het woord en tik het bootje met het goede vakje.",
+  "en": "Listen to the word and tap the boat with the right card.",
+  "tr": "Kelimeyi dinle ve doğru kartın olduğu tekneye dokun."
+ },
+ {
+  "id": "bridge-tiles-how",
+  "nl": "Maak de rij af. Zet de ontbrekende vakjes op de brug.",
+  "en": "Finish the row. Put the missing cards on the bridge.",
+  "tr": "Sırayı tamamla. Eksik kartları köprüye koy."
+ },
+ {
+  "id": "bubbles-how",
+  "nl": "Luister en schiet de bel met het goede vakje.",
+  "en": "Listen and shoot the bubble with the right card.",
+  "tr": "Dinle ve doğru kartın olduğu balona at."
+ },
+ {
+  "id": "harbor-how",
+  "nl": "Luister en vaar naar de steiger met het goede vakje.",
+  "en": "Listen and sail to the pier with the right card.",
+  "tr": "Dinle ve doğru kartın olduğu iskeleye yüz."
+ },
+ {
+  "id": "stones-how",
+  "nl": "Luister en spring op de steen met het goede vakje.",
+  "en": "Listen and jump onto the stone with the right card.",
+  "tr": "Dinle ve doğru kartın olduğu taşa zıpla."
+ },
+ {
+  "id": "slingshot-how-tiles",
+  "nl": "Trek de steen naar achteren en laat los. Raak de lantaarn met het goede vakje!",
+  "en": "Pull the stone back and let go. Hit the lantern with the right card!",
+  "tr": "Taşı geri çek ve bırak. Doğru kartın olduğu fenere vur!"
+ },
+ {
+  "id": "photo-how-tiles",
+  "nl": "Zoom in en maak een foto van het goede vakje.",
+  "en": "Zoom in and take a photo of the right card.",
+  "tr": "Yakınlaştır ve doğru kartın fotoğrafını çek."
+ },
+ {
+  "id": "diver-intro-tiles",
+  "nl": "Zwem naar de schelpen en pak de parel met het goede vakje. Breng de parels naar de grote schelp.",
+  "en": "Swim to the shells and take the pearl with the right card. Bring the pearls to the big shell.",
+  "tr": "Deniz kabuklarına yüz ve doğru kartın olduğu incisini al. İncileri büyük kabuğa götür."
+ }
+]

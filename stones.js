@@ -146,7 +146,7 @@
     if (first) $("stHero").innerHTML = heroHtml("idle");
     if (!rows.length) layout();
     rows.forEach((row, i) => { row.el.classList.toggle("is-current", i === missionIdx); row.el.classList.toggle("is-done", i < missionIdx); row.el.classList.toggle("is-future", i > missionIdx); });
-    playMissionAudio();
+    if (missionIdx === 0 && KH && KH.sub()) { const idx = missionIdx; MG.howTiles("stones-how").then((ok) => { if (ok !== false && active && missionIdx === idx) playMissionAudio(); }); } else playMissionAudio();
   }
 
   // Springen in een boog; geeft een belofte terug als het personage geland is.

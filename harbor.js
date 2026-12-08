@@ -127,7 +127,7 @@
     cancelAnimationFrame(raf); const my = epoch; let last = performance.now();
     const tick = (now) => { if (!active || my !== epoch) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
-    playMissionAudio();
+    if (missionIdx === 0 && KH && KH.sub()) { const idx = missionIdx; MG.howTiles("harbor-how").then((ok) => { if (ok !== false && active && missionIdx === idx) playMissionAudio(); }); } else playMissionAudio();
   }
 
   function layout(reset) {

@@ -152,7 +152,7 @@
       if (!settings.voiceOn || !entry || !(isGirlAr() ? (entry.arF || entry.ar) : entry[currentLang()])) return Promise.resolve(true);
       const key = `gp_voice_seen_${store.get("gp_active", "x")}`, seen = store.get(key, []);
       if (seen.includes(id)) return Promise.resolve(true);
-      return this.playInstruction(id).then((ok) => { if (ok) store.set(key, [...store.get(key, []), id]); return ok; });
+      return this.playInstruction(id).then((ok) => { if (ok) { store.set(key, [...store.get(key, []), id]); return ok; } return lastError === "not-found" ? true : ok; }); // opname ontbreekt (nog): niet blokkeren, ga gewoon verder
     },
 
     // Speelt de Arabische leeruitspraak. `base` is een pad zonder extensie

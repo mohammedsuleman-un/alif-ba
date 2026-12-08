@@ -202,7 +202,7 @@
     }).join("");
     $("ktGrid").querySelectorAll(".kt-choice").forEach((b) => (b.onclick = () => pick(b)));
     window.__testVraag = `${m.kind}: les ${m.lesson || "-"}, vakje ${m.k || "-"}`;
-    play();
+    if (mi === 0) { const my = epoch; window.AudioManager.playOnce("quiz-how").then((ok) => { if (ok !== false && my === epoch && kind && mi === 0) play(); }); } else play();
   }
   async function pick(b) {
     if (busy || !kind) return;
