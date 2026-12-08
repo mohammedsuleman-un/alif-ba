@@ -12,7 +12,7 @@
     num: $("lessonNum"), title: $("lessonTitle"), img: $("pageImg"),
     stage: $("stage"), hotspots: $("hotspots"), stageWrap: $("stageWrap"),
     prev: $("btnPrev"), next: $("btnNext"), dots: $("pageDots"),
-    playAll: $("btnPlayAll"), home_btn: $("btnHome"), toast: $("toast"),
+    playAll: $("btnPlayAll"), videoBtn: $("btnVideo"), videoModal: $("videoModal"), videoEl: $("lessonVideo"), videoClose: $("btnVideoClose"), home_btn: $("btnHome"), toast: $("toast"),
     editBar: $("editBar"), exportBtn: $("btnExport"),
     chapterLine: $("chapterLine"), chapterDots: $("chapterDots"),
     splash: $("splash"), splashKicker: $("splashKicker"), splashNum: $("splashNum"),
@@ -43,7 +43,7 @@
       missingAll: "التسجيلات قريبًا 🎙️",
       missingSome: (n) => `بعض التسجيلات قريبًا (${n}) 🎙️`,
       noTiles: "لا توجد مربعات في هذه الصفحة بعد",
-      home: "العودة إلى الفهرس", playAll: "تشغيل الكل", next: "الصفحة التالية", prev: "الصفحة السابقة",
+      home: "العودة إلى الفهرس", playAll: "تشغيل الكل", next: "الصفحة التالية", prev: "الصفحة السابقة", video: "فيديو الشرح", close: "إغلاق",
       tile: (n) => `مربع ${n}`,
       chapter: (n) => `الفصل ${n}`, lessonOf: (i, n) => `الدرس ${i} من ${n}`, start: "ابدأ",
       search: "ابحث عن درس…", noResults: "لا توجد نتائج",
@@ -59,7 +59,7 @@
       missingAll: "Opnames volgen nog 🎙️",
       missingSome: (n) => `${n} opname(s) volgen nog 🎙️`,
       noTiles: "Deze pagina heeft nog geen vierkanten",
-      home: "Terug naar inhoudsopgave", playAll: "Alles afspelen", next: "Volgende pagina", prev: "Vorige pagina",
+      home: "Terug naar inhoudsopgave", playAll: "Alles afspelen", next: "Volgende pagina", prev: "Vorige pagina", video: "Bekijk de uitlegvideo", close: "Sluiten",
       tile: (n) => `Vierkant ${n}`,
       chapter: (n) => `Hoofdstuk ${n}`, lessonOf: (i, n) => `Les ${i} van ${n}`, start: "Beginnen",
       search: "Zoek een les…", noResults: "Geen lessen gevonden",
@@ -75,7 +75,7 @@
       missingAll: "Recordings coming soon 🎙️",
       missingSome: (n) => `${n} recording(s) coming soon 🎙️`,
       noTiles: "This page has no squares yet",
-      home: "Back to contents", playAll: "Play all", next: "Next page", prev: "Previous page",
+      home: "Back to contents", playAll: "Play all", next: "Next page", prev: "Previous page", video: "Watch the video lesson", close: "Close",
       tile: (n) => `Square ${n}`,
       chapter: (n) => `Chapter ${n}`, lessonOf: (i, n) => `Lesson ${i} of ${n}`, start: "Start",
       search: "Search a lesson…", noResults: "No lessons found",
@@ -91,7 +91,7 @@
       missingAll: "Kayıtlar yakında 🎙️",
       missingSome: (n) => `${n} kayıt yakında 🎙️`,
       noTiles: "Bu sayfada henüz kare yok",
-      home: "İçindekilere dön", playAll: "Hepsini oynat", next: "Sonraki sayfa", prev: "Önceki sayfa",
+      home: "İçindekilere dön", playAll: "Hepsini oynat", next: "Sonraki sayfa", prev: "Önceki sayfa", video: "Ders videosunu izle", close: "Kapat",
       tile: (n) => `Kare ${n}`,
       chapter: (n) => `Bölüm ${n}`, lessonOf: (i, n) => `Ders ${i} / ${n}`, start: "Başla",
       search: "Bir ders ara…", noResults: "Ders bulunamadı",
@@ -162,6 +162,26 @@
       tryNext();
     });
   }
+
+  function closeVideo() {
+    if (els.videoModal.hidden) return;
+    els.videoEl.pause();
+    els.videoEl.removeAttribute("src");
+    els.videoEl.load();
+    els.videoModal.hidden = true;
+  }
+  function openVideo() {
+    const p = BOOK.pages[current];
+    if (!p || !p.video) return;
+    stopAll();
+    els.videoEl.src = p.video;
+    els.videoModal.hidden = false;
+    els.videoEl.play().catch(() => {});
+  }
+  els.videoBtn.onclick = openVideo;
+  els.videoClose.onclick = closeVideo;
+  els.videoModal.addEventListener("click", (e) => { if (e.target === els.videoModal) closeVideo(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVideo(); });
 
   function stopAll() {
     playToken++;
@@ -331,6 +351,8 @@
     els.title.textContent = p.title;
     store.set("last", current);
     els.img.src = p.image;
+    closeVideo();
+    els.videoBtn.hidden = !p.video;
     els.dots.textContent = `${current + 1} / ${BOOK.pages.length}`;
     renderChapter();
     els.prev.disabled = current === 0;

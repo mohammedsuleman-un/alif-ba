@@ -1,4 +1,4 @@
-﻿const VERSION = "v191";
+﻿const VERSION = "v192";
 const CORE = [
   "./", "index.html", "style.css", "app.js", "lesson-timer.js", "autos.js", "book-data.js", "game.js", "game-data.js",
   "voice-manifest.js", "audio-manager.js", "ar-gender.js", "account.js", "feedback.js", "shell.js", "character-data.js", "character.js", "manifest.webmanifest", "assets/fonts/amiri-arabic-400.woff2", "assets/fonts/amiri-arabic-700.woff2", "assets/fonts/amiri-quran-arabic.woff2", "quran.js", "quran.css", "quran-audio.js", "assets/quran/pages.json", "assets/quran/fonts/p604.woff2", "assets/quran/basmala.mp3",
@@ -85,6 +85,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (/\.mp4$/i.test(url.pathname)) return; // video: direct door de browser (range-verzoeken), niet via de app-cache
   if (url.pathname.indexOf("/beheer/") !== -1) return; // beheerpagina: altijd vers van het netwerk, nooit uit de app-cache
 
   if (isMedia(url)) {

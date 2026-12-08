@@ -18,7 +18,7 @@ window.BOOK = {
     { ar: "تدريبات عامة", nl: "Algemene oefeningen", en: "General exercises", from: 42, to: 47 },
   ],
   pages: [
-    { n: 5, title: "حروف الهجاء العربية", nl: "Het Arabische alfabet", en: "The Arabic alphabet", image: "pages/p-05.jpg", tiles: [
+    { n: 5, title: "حروف الهجاء العربية", nl: "Het Arabische alfabet", en: "The Arabic alphabet", image: "pages/p-05.jpg", video: "assets/video/les-01.mp4", tiles: [
       { id: "p05_01", x: 0.7616, y: 0.2681, w: 0.1132, h: 0.0882 },
       { id: "p05_02", x: 0.6003, y: 0.2681, w: 0.1269, h: 0.0882 },
       { id: "p05_03", x: 0.4374, y: 0.2681, w: 0.1269, h: 0.0882 },
