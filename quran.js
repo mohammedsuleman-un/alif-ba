@@ -206,8 +206,26 @@
   function clearMarks() { root.querySelectorAll(".is-now,.is-read").forEach((el) => el.classList.remove("is-now", "is-read")); }
   function toast(msg) { const el = $("qToast"); if (!el) return; el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2200); }
 
+  // Eigen afspeler per fragment: een nieuw element per opname, zodat een oud fragment (docent of leerling) nooit in het volgende doorloopt.
+  let clip = null;
+  function stopClip() { if (clip) { const c = clip; clip = null; c.stop(); } }
+  function warm(src) { if (src) fetch(src).catch(() => {}); }   // volgende opname alvast ophalen, zodat het begin niet wegvalt
+  function playClip(src) {
+    return new Promise((res) => {
+      if (!src) { res(false); return; }
+      const a = new Audio(); a.preload = "auto";
+      const c = { stop() { a.onended = a.onerror = null; try { a.pause(); } catch { /* */ } res(false); } };
+      clip = c;
+      a.onended = () => { if (clip === c) clip = null; res(true); };
+      a.onerror = () => { if (clip === c) clip = null; res(false); };
+      a.src = src;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => { if (clip === c) clip = null; res(false); });
+    });
+  }
   function stopPlay() {
     run++;
+    stopClip();
     if (window.AudioManager) window.AudioManager.stop();
     play.on = false;
     setPlayIcon(false);
@@ -226,16 +244,19 @@
     return out;
   }
   async function playItems(items, my, pause) {
-    for (const it of items) {
+    const both = mode === "both";   // de keuze geldt voor deze hele beurt; wisselen tijdens het luisteren mengt docent en leerling niet
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
       if (my !== run) return false;
       if (it.k) mark(it.k, "now"); else markBasmala(it.s, "now");
       const first = it.k ? versEls(it.k)[0] : root.querySelector(`.q-basmala[data-s="${it.s}"]`);
-      let ok = await window.AudioManager.playFile(it.src);
+      warm(it.kid && both ? it.kid : (items[i + 1] || {}).src);
+      let ok = await playClip(it.src);
       if (my !== run) return false; // onderbroken door een nieuwe tik of pauze
-      if (ok && mode === "both" && it.kid) { await new Promise((r) => setTimeout(r, 250)); if (my !== run) return false; ok = await window.AudioManager.playFile(it.kid); if (my !== run) return false; }
+      if (ok && both && it.kid) { warm((items[i + 1] || {}).src); await new Promise((r) => setTimeout(r, 80)); if (my !== run) return false; ok = await playClip(it.kid); if (my !== run) return false; }
       if (it.k) mark(it.k, "read"); else markBasmala(it.s, "read");
       if (!ok) return false; // bestand ontbreekt of geblokkeerd
-      if (pause) await new Promise((r) => setTimeout(r, 350));
+      if (pause) await new Promise((r) => setTimeout(r, 100));
     }
     return true;
   }
@@ -243,7 +264,7 @@
     const items = sequence();
     if (!items.length) { toast(T().noAudio); return; }
     const my = ++run;
-    window.AudioManager.stop();
+    stopClip(); window.AudioManager.stop();
     clearMarks();
     play.on = true; setPlayIcon(true);
     const done = await playItems(items, my, true);
@@ -254,12 +275,17 @@
   async function tapVerse(k) {
     if (!hasAudio(k)) { toast(T().noAudio); return; }
     const my = ++run;
-    window.AudioManager.stop();
+    stopClip(); window.AudioManager.stop();
     clearMarks();
     play.on = true; setPlayIcon(true);
-    await playItems([{ k, src: AUDIO.verses[k], kid: (AUDIO.kids || {})[k] }], my, false);
+    // vanaf het aangetikte vers gewoon doorlezen tot het einde van de pagina
+    const all = sequence();
+    const at = all.findIndex((it) => it.k === k);
+    const items = at >= 0 ? all.slice(at) : [{ k, src: AUDIO.verses[k], kid: (AUDIO.kids || {})[k] }];
+    const done = await playItems(items, my, true);
     if (my !== run) return;
     play.on = false; setPlayIcon(false);
+    if (done && play.loop) setTimeout(() => { if (my === run && root.querySelector(".q-page")) startPlay(); }, 900);
   }
 
   // ---------- Routing ----------
