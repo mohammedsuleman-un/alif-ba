@@ -491,6 +491,8 @@
   const endPinch = (e) => { if (e.touches.length < 2) pinch = null; };
   els.stageWrap.addEventListener("touchend", endPinch);
   els.stageWrap.addEventListener("touchcancel", endPinch);
+  // iPhone: niet de hele app vergroten (dan schuiven kop en voet uit beeld), alleen de bladzijde
+  ["gesturestart", "gesturechange"].forEach((n) => els.lesson.addEventListener(n, (e) => e.preventDefault()));
 
   // Vegen: Arabisch boek, dus naar rechts vegen = volgende pagina
   let sx = null, sy = null;
