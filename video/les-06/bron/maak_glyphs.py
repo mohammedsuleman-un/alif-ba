@@ -41,12 +41,30 @@ def mark_mask(with_n, nm_n):
         comp = lab == i
         if not (comp & nd.binary_dilation(B, iterations=1)).any(): keep |= comp
     return nd.binary_dilation(keep, iterations=2), int(lab.max()), n
-def finish(name, M, only_marks=False):
+def shifts_for(M, nm_n, size):
+    """per fathah: hoeveel pixels omlaag zodat er nog maar een kleine ruimte boven de letter is"""
+    B = np.array(raw(nm_n).getchannel("A")) > 40
+    lab, n = nd.label(M, structure=np.ones((3, 3))); out = []
+    for i in range(1, n + 1):
+        ys, xs = np.nonzero(lab == i); x0, x1, top, bot = xs.min(), xs.max(), ys.min(), ys.max()
+        below = np.nonzero(B[top:, x0:x1 + 1].any(axis=1))[0]
+        gap = (top + below[0] - bot) if len(below) else 0
+        out.append((lab == i, max(0, int(gap - size * GAP))))
+    return out
+def lower(a, SH):
+    src = a.copy(); a = a.copy()
+    for comp, dy in SH: a[comp & (src[..., 3] > 0), 3] = 0
+    for comp, dy in SH:
+        ys, xs = np.nonzero(comp & (src[..., 3] > 0))
+        a[ys + dy, xs] = src[ys, xs]
+    return a
+GAP = 0.035
+def finish(name, M, SH, only_marks=False):
     im = raw(name); a = np.array(im)
     m = M
     if only_marks: a[..., 3] = np.where(m, a[..., 3], 0)
     a[m, 0], a[m, 1], a[m, 2] = REDRGB
-    Image.fromarray(a).save(os.path.join(OUT, name + ".png"))
+    Image.fromarray(lower(a, SH)).save(os.path.join(OUT, name + ".png"))
 
 S = 300
 LET = {"ba": "ب", "ta": "ت", "dja": "ج", "kaf": "ك"}
@@ -56,14 +74,15 @@ for k, c in LET.items():
     shot(f"{k}_goud", sp(c + FA, GOLD, S), 520, 520)
     M, _, _ = mark_mask(f"{k}_met", f"{k}_zonder")
     Image.fromarray(np.array(raw(f"{k}_zonder"))).save(os.path.join(OUT, f"{k}_zonder.png"))
-    finish(f"{k}_met", M); finish(f"{k}_goud", M); finish(f"{k}_met", M, True) if False else None
+    SH = shifts_for(M, f"{k}_zonder", S); print(k, "omlaag:", [d for _, d in SH])
+    finish(f"{k}_met", M, SH); finish(f"{k}_goud", M, SH)
     mk = np.array(raw(f"{k}_met")); mk[..., 3] = np.where(M, mk[..., 3], 0); mk[M, 0], mk[M, 1], mk[M, 2] = REDRGB
-    Image.fromarray(mk).save(os.path.join(OUT, f"{k}_mark.png"))
+    Image.fromarray(lower(mk, SH)).save(os.path.join(OUT, f"{k}_mark.png"))
 # ba + alif (lange klank): de alif krijgt geen teken
 shot("baa_nm", sp("ب" + ALIF, INK, S), 700, 520); shot("baa_lang", sp("ب" + FA + ALIF, INK, S), 700, 520); shot("baa_goud", sp("ب" + FA + ALIF, GOLD, S), 700, 520)
-M, _, _ = mark_mask("baa_lang", "baa_nm"); finish("baa_lang", M); finish("baa_goud", M)
+M, _, _ = mark_mask("baa_lang", "baa_nm"); SH = shifts_for(M, "baa_nm", S); finish("baa_lang", M, SH); finish("baa_goud", M, SH)
 mk = np.array(raw("baa_lang")); mk[..., 3] = np.where(M, mk[..., 3], 0); mk[M, 0], mk[M, 1], mk[M, 2] = REDRGB
-Image.fromarray(mk).save(os.path.join(OUT, "baa_mark.png"))
+Image.fromarray(lower(mk, SH)).save(os.path.join(OUT, "baa_mark.png"))
 
 WORDS = {"katab": ["ك", "ت", "ب"], "dhahab": ["ذ", "ه", "ب"], "dakhal": ["د", "خ", "ل"], "akal": ["أ", "ك", "ل"]}
 WS = 420; CW, CH = 1400, 900
@@ -71,8 +90,9 @@ for k, ls in WORDS.items():
     n = len(ls)
     shot(f"w_{k}", word(ls, WS, [INK] * n), CW, CH); shot(f"w_{k}_nm", word(ls, WS, [INK] * n, False), CW, CH)
     M, _, nc = mark_mask(f"w_{k}", f"w_{k}_nm"); print(k, "fathah-vlekken:", len(np.unique(nd.label(M)[0])) - 1)
-    finish(f"w_{k}", M)
+    SH = shifts_for(M, f"w_{k}_nm", WS); print(k, "omlaag:", [d for _, d in SH])
+    finish(f"w_{k}", M, SH)
     for i in range(n):
-        shot(f"w_{k}_g{i}", word(ls, WS, [GOLD if j == i else TR for j in range(n)]), CW, CH); finish(f"w_{k}_g{i}", M)
-        shot(f"w_{k}_r{i}", word(ls, WS, [TR if j == i else INK for j in range(n)]), CW, CH); finish(f"w_{k}_r{i}", M)
+        shot(f"w_{k}_g{i}", word(ls, WS, [GOLD if j == i else TR for j in range(n)]), CW, CH); finish(f"w_{k}_g{i}", M, SH)
+        shot(f"w_{k}_r{i}", word(ls, WS, [TR if j == i else INK for j in range(n)]), CW, CH); finish(f"w_{k}_r{i}", M, SH)
 print("ok")

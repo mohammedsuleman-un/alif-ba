@@ -40,3 +40,9 @@ Vereist: Python 3 met Pillow, numpy, scipy; FFmpeg; Microsoft Edge.
 
 NIET aan de app gekoppeld (book-data.js, sw.js onaangeroerd) – wacht op goedkeuring.
 - George zegt het woord als "fat-ha" (spelling aangepast zodat het minder Nederlands klinkt; oude clips in bron/nl/fathah_oud/).
+
+## Aanpassingen na feedback (10-12-2026)
+- "fathah" in de Nederlandse zinnen = Arabisch ingesproken opname (George op فَتْحَة, `bron/nl/fathah_ar.mp3`), ingevoegd door `build_audio.py`.
+- De fathah staat dichter op de letter (`maak_glyphs.py`, `GAP`).
+- Kop van de boekpagina gecentreerd (`bron/centreer_kop.py`; origineel: `pagina-10-origineel.jpg`).
+- Getekend handje vervangen door twee gecentreerde emoji-handjes (dicht -> open).

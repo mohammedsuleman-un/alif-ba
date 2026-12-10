@@ -156,7 +156,7 @@ def scene_slot(t):
     ov, d = new_ov()
     t0 = S("s6")
     keys = [(B5, CAM_TOP), (B5 + 0.9, FULL), (TOTAAL, FULL)]
-    wave0, wave1 = t0 + 3.6, t0 + 6.0
+    wave0, wave1 = t0 + 3.9, t0 + 6.3
     def extra(t, box):
         if wave0 <= t <= wave1 + 0.8:                         # golf van tegels, rechts -> links, boven -> onder
             for i, r in enumerate(TILES):
@@ -169,8 +169,8 @@ def scene_slot(t):
     text_c(d, (CX, 200), "LES 6", font(84), (*GOLD_D, 255))
     d.rounded_rectangle([CX - 90, 262, CX + 90, 268], radius=3, fill=(*GOLD, 255))
     text_c(d, (CX, 350), "Onthoud", font(64), (*INK, 255))
-    items = (("De fathah staat", "boven de letter", t0 + 0.3), ("Korte a-klank", "niet te lang", t0 + 2.2), ("Lees van rechts", "naar links", t0 + 3.4))
-    fin = seg(t, t0 + 6.2, t0 + 6.8)
+    items = (("De fathah staat", "boven de letter", t0 + 0.3), ("Korte a-klank", "niet te lang", t0 + 2.5), ("Lees van rechts", "naar links", t0 + 3.7))
+    fin = seg(t, t0 + 6.45, t0 + 7.0)
     for i, (a, b, ta) in enumerate(items):
         k = seg(t, ta, ta + 0.5) * (1 - fin); y = 470 + i * 150
         if k > 0:
@@ -248,17 +248,31 @@ def finger(d, cx, cy, openp, a):
     d.line([(kx, ky), (ex, ey)], fill=(*edge, A(255)), width=64); d.line([(kx, ky), (ex, ey)], fill=(*skin, A(255)), width=54)
     d.ellipse([ex - 27, ey - 27, ex + 27, ey + 27], fill=(*skin, A(255)), outline=(*edge, A(255)), width=4)
     d.ellipse([kx - 27, ky - 27, kx + 27, ky + 27], fill=(*skin, A(255)))
+_hand = {}
+def handjes():
+    """twee handjes (dicht -> open), elk precies in het midden van zijn cirkel (op de getekende pixels, niet op de letterbreedte)"""
+    if "im" not in _hand:
+        im = Image.new("RGBA", (W, 580), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        emo = ImageFont.truetype("C:/Windows/Fonts/seguiemj.ttf", 150)
+        d.text((W / 2, 195), "Zo lang als één vinger openen", font=font(52, False), fill=(*INK, 255), anchor="mm")
+        for x, ch, onder in ((700, "✊", "dicht"), (1220, "☝", "open")):
+            d.ellipse([x - 120, 250, x + 120, 490], fill=(255, 240, 205, 255), outline=(*GOLD, 255), width=5)
+            h = Image.new("RGBA", (500, 500), (0, 0, 0, 0))
+            ImageDraw.Draw(h).text((250, 250), ch, font=emo, anchor="mm", embedded_color=True)
+            h = h.crop(h.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+            im.alpha_composite(h, (round(x - h.width / 2), round(370 - h.height / 2)))
+            d.text((x, 528), onder, font=font(38), fill=(*GOLD_D, 255), anchor="mm")
+        d.line([(870, 370), (1030, 370)], fill=(*GOLD, 255), width=10)
+        d.polygon([(1050, 370), (1016, 348), (1016, 392)], fill=(*GOLD, 255))
+        _hand["im"] = im
+    return _hand["im"]
 def scene_lengte(t):
     ov, d = new_ov()
     kop(d, "Hoe lang duurt de klank?")
     s0 = S("s3")
-    # vinger-animatie (opent en sluit) in de bovenste helft, links; legenda rechts ervan
+    # handjes verschijnen als de stem over de vinger begint
     fa = seg(t, s0 + 3.2, s0 + 3.7)
-    o = seg(t, s0 + 3.7, s0 + 4.4) * (1 - seg(t, s0 + 4.9, s0 + 5.5)) if False else seg(t, s0 + 3.8, s0 + 4.5) * (1 - seg(t, s0 + 4.95, s0 + 5.6))
-    if fa > 0:
-        finger(d, 560, 340, o, fa)
-        text_c(d, (780, 340), "één vinger openen of sluiten", font(46, False), (*INK, int(235 * fa)), "lm")
-        text_c(d, (1100, 300), "= 1 tel", font(60), (*GOLD_D, int(255 * fa))) if False else None
+    if fa > 0: paste_c(ov, handjes(), W / 2, 290, fa)
     # twee rijen met klank + tijdsbalk
     rows = (("baa_kort", "ba_met", 690, s0 + 0.4, "kort", "1 tel", 340), ("baa_lang", "baa_lang", 890, s0 + 0.9, "lang", "2 tellen", 680))
     for nm, img, y, ta, key, lab, bl in rows:

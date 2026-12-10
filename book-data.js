@@ -176,7 +176,7 @@ window.BOOK = {
       { id: "p09_28", x: 0.4340, y: 0.8539, w: 0.1304, h: 0.0906 },
       { id: "p09_29", x: 0.2847, y: 0.8539, w: 0.1286, h: 0.0906 },
     ] },
-    { n: 10, title: "حركة الفتحة", nl: "Fatha", en: "Fatha", image: "pages/p-10.jpg", video: "assets/video/les-06.mp4", tiles: [
+    { n: 10, title: "حركة الفتحة", nl: "Fatha", en: "Fatha", image: "pages/p-10.jpg", video: "assets/video/les-06.mp4?v=2", tiles: [
       { id: "p10_01", x: 0.7307, y: 0.2633, w: 0.1321, h: 0.0990 },
       { id: "p10_02", x: 0.5798, y: 0.2633, w: 0.1321, h: 0.0990 },
       { id: "p10_03", x: 0.4408, y: 0.2633, w: 0.1201, h: 0.0990 },
