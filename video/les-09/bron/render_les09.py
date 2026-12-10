@@ -129,7 +129,7 @@ def balken(img):
 def kop(d, titel, a=1.0):
     A = lambda v: int(255 * v * a)
     text_c(d, (170, 62), "LES 9", font(40), (*GOLD_D, A(.9)), "lm")
-    text_c(d, (W - 170, 62), "De sukoon", font(32, False), (*INK, A(.75)), "rm")
+    text_c(d, (W - 170, 62), "De Soekoen", font(32, False), (*INK, A(.75)), "rm")
     if titel: text_c(d, (W / 2, 78), titel, font(66), (*GOLD_D, A(1)))
 
 
@@ -176,12 +176,12 @@ def brackets(d, k, nparts, cx, cy, s, a, active=None):
     for j in range(nparts - 1):
         _, x0, x1 = part_x(k, j, cx, s); _, y0b, y1b = part_x(k, j + 1, cx, s)
         xm = (x0 + y1b) / 2
-        d.line([(xm, cy - 250 * s), (xm, yb + 12)], fill=(*GOLD, int(70 * a)), width=2)
+        d.rounded_rectangle([xm - 5, cy - 250 * s, xm + 5, yb + 12], radius=5, fill=(*GOLD, int(200 * a)))
 def suk_glow(ov, k, cx, cy, s, a, t):
     put_glow(ov, f"w_{k}_suk", k, cx, cy, s, a * (0.55 + 0.35 * math.sin(t * 6)), SUKRED)
     put(ov, f"w_{k}_suk", k, cx, cy, s, a)
 
-def kopje(d, a=1.0, sub="De sukoon"):
+def kopje(d, a=1.0, sub="De Soekoen"):
     A = lambda v: int(255 * v * a)
     text_c(d, (170, 62), "LES 9", font(40), (*GOLD_D, A(.9)), "lm")
     text_c(d, (W - 170, 62), sub, font(32, False), (*INK, A(.75)), "rm")
@@ -200,10 +200,10 @@ def scene_intro(t):
     view = page_view(t, keys, extra); ov.paste(view, (VX, VY))
     CX = 380
     text_c(d, (CX, 200), "LES 9", font(84), (*GOLD_D, 255)); d.rounded_rectangle([CX - 90, 262, CX + 90, 268], radius=3, fill=(*GOLD, 255))
-    text_c(d, (CX, 360), "De sukoon", font(72), (*INK, 255))
+    text_c(d, (CX, 360), "De Soekoen", font(72), (*INK, 255))
     k = seg(t, 1.4, 2.2)
     text_c(d, (CX, 470), "een nieuw teken", font(46, False), (*INK, int(255 * k)))
-    z = seg(t, 5.2, 6.0)
+    z = seg(t, E("s1") - 3.0, E("s1") - 2.2)
     text_c(d, (CX, 660), "Een letter", font(48), (*SUKRED, int(255 * z))); text_c(d, (CX, 725), "zonder klinker", font(48), (*SUKRED, int(255 * z)))
     return ov
 
@@ -233,9 +233,9 @@ def glow_of_im(im):
 # ---------------------------------------------------------------- B: twee schrijfwijzen + voorbeelden
 BB = S("s3") - 0.4
 def scene_tekens(t):
-    ov, d = new_ov(); kopje(d); titel(d, "De sukoon staat boven de letter")
+    ov, d = new_ov(); kopje(d); titel(d, "De Soekoen staat boven de letter")
     s0 = S("s2a"); s2 = S("s2b")
-    for nm, x, lab, ta in (("tek_koran", 1330, "In de Koran: klein gebogen teken", s0 + 0.9), ("tek_cirkel", 590, "In andere boeken: klein rondje", s0 + 3.6)):
+    for nm, x, lab, ta in (("tek_koran", 1330, "In de Koran: klein gebogen teken", s0 + 2.5), ("tek_cirkel", 590, "In andere boeken: klein rondje", s0 + 5.0)):
         a = seg(t, ta, ta + 0.5)
         if a <= 0: continue
         y = 400; pu = 0.55 + 0.35 * math.sin((t - ta) * 5)
@@ -244,7 +244,7 @@ def scene_tekens(t):
         paste_c(ov, glow_of_im(mk), x, y, a * pu)
         paste_c(ov, im, x, y, a)
         text_c(d, (x, 640), lab, font(40, False), (*INK, int(235 * a)))
-    eq = seg(t, s0 + 5.6, s0 + 6.1)
+    eq = seg(t, s0 + 7.1, s0 + 7.6)
     text_c(d, (960, 410), "=", font(120), (*GOLD_D, int(255 * eq)))
     # voorbeelden mْ nْ sْ  (verschijnen bij "Een letter met sukoon ...")
     for i, k in enumerate(("m", "n", "s")):
@@ -282,61 +282,53 @@ def scene_samen(t):
     return ov
 
 # ---------------------------------------------------------------- D: vinger
-def finger(d, cx, cy, openp, a):
-    A = lambda v: int(v * a)
-    skin, edge = (255, 218, 178), GOLD_D
-    d.rounded_rectangle([cx - 110, cy + 20, cx + 110, cy + 190], radius=60, fill=(*skin, A(255)), outline=(*edge, A(255)), width=5)
-    for j in range(3):
-        x = cx - 60 + j * 55 - 55
-        d.rounded_rectangle([x - 28, cy - 10, x + 28, cy + 50], radius=28, fill=(*skin, A(255)), outline=(*edge, A(255)), width=4)
-    kx, ky = cx + 82, cy + 30
-    ang = math.radians(lerp(105, 0, openp)); L = 150
-    ex, ey = kx - math.sin(ang) * L, ky - math.cos(ang) * L
-    d.line([(kx, ky), (ex, ey)], fill=(*edge, A(255)), width=64); d.line([(kx, ky), (ex, ey)], fill=(*skin, A(255)), width=54)
-    d.ellipse([ex - 27, ey - 27, ex + 27, ey + 27], fill=(*skin, A(255)), outline=(*edge, A(255)), width=4)
-    d.ellipse([kx - 27, ky - 27, kx + 27, ky + 27], fill=(*skin, A(255)))
+_hand = {}
+def handjes():
+    """twee handjes (dicht -> open), zelfde ontwerp als in les 6"""
+    if "im" not in _hand:
+        im = Image.new("RGBA", (W, 580), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        emo = ImageFont.truetype("C:/Windows/Fonts/seguiemj.ttf", 150)
+        d.text((W / 2, 195), "Zo lang als één vinger openen of sluiten", font=font(52, False), fill=(*INK, 255), anchor="mm")
+        for x, ch, onder in ((700, "✊", "dicht"), (1220, "☝", "open")):
+            d.ellipse([x - 120, 250, x + 120, 490], fill=(255, 240, 205, 255), outline=(*GOLD, 255), width=5)
+            h = Image.new("RGBA", (500, 500), (0, 0, 0, 0))
+            ImageDraw.Draw(h).text((250, 250), ch, font=emo, anchor="mm", embedded_color=True)
+            h = h.crop(h.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+            im.alpha_composite(h, (round(x - h.width / 2), round(370 - h.height / 2)))
+            d.text((x, 528), onder, font=font(38), fill=(*GOLD_D, 255), anchor="mm")
+        d.line([(870, 370), (1030, 370)], fill=(*GOLD, 255), width=10)
+        d.polygon([(1050, 370), (1016, 348), (1016, 392)], fill=(*GOLD, 255))
+        _hand["im"] = im
+    return _hand["im"]
 BD = S("s5") - 0.4
 BC = S("s4") - 0.4
 def scene_vinger(t):
     ov, d = new_ov(); kopje(d); titel(d, "Geen extra klinker, niet rekken")
     s0 = S("s4")
     xs = {"amr": 1380, "in": 960, "us": 540}
-    act = {"amr": (S("f-amr") - 0.9, E("f-amr") + 0.2), "in": (S("f-in"), E("f-in")), "us": (S("f-us"), E("f-us"))}
+    act = {"amr": (S("f-amr"), E("f-amr")), "in": (S("f-in"), E("f-in")), "us": (S("f-us"), E("f-us"))}
     for k in ("amr", "in", "us"):
         a = seg(t, s0 + 0.2, s0 + 0.7)
-        a0, a1 = act[k]; on = pulse(t, a0, a1, 0.15)
-        if k == "amr": on = pulse(t, S("f-amr"), E("f-amr"), 0.1)
-        word_state(ov, k, xs[k], 400, 0.34, None, a, whole=on)
-        if on > 0: ring(d, xs[k], 410, 150, on * 0.9, 5)
-    # vinger: open bij de eerste letter, dicht bij de letter met sukoon (korte beweging, niet rekken)
-    fa = seg(t, s0 + 1.0, s0 + 1.5)
-    tt = t - (s0 + 1.8)
-    o = 0.0
-    if tt > 0:
-        cyc = [(0.0, 1), (0.9, 1), (1.3, 0), (2.4, 0), (2.8, 1)]
-    # openen/sluiten: demo tijdens uitleg, daarna per voorbeeld mee met de opname
-    ev = [(s0 + 2.2, s0 + 2.7, 1), (s0 + 3.6, s0 + 4.1, 0), (S("f-amr") - 0.9, S("f-amr") - 0.5, 1), (S("f-amr") + 0.15, S("f-amr") + 0.45, 0),
-          (S("f-in") - 0.0, S("f-in") + 0.3, 1), (S("f-in") + 0.6, S("f-in") + 0.85, 0), (S("f-us") - 0.0, S("f-us") + 0.3, 1), (S("f-us") + 0.6, S("f-us") + 0.85, 0)]
-    for a_, b_, v in ev:
-        if t >= a_: o = lerp(o, v, seg(t, a_, b_)) if t < b_ + 100 else o
-    o = clamp(o)
-    finger(d, 960, 730, o, fa)
-    text_c(d, (1330, 760), "open: de klank", font(40, False), (*INK, int(235 * fa)), "lm")
-    text_c(d, (1330, 820), "dicht: sukoon, stop", font(40, False), (*SUKRED, int(235 * fa)), "lm")
+        on = pulse(t, *act[k], 0.12)
+        if on > 0: ring(d, xs[k], 345, 120, on * 0.9, 5)
+        word_state(ov, k, xs[k], 345, 0.32, None, a, whole=on)
+    fa = seg(t, s0 + 2.4, s0 + 3.0)
+    if fa > 0: paste_c(ov, handjes(), W / 2, 690, fa)
     return ov
 
-
 # ---------------------------------------------------------------- E, F, G: woordscènes
-def page_card(ov, t, tiles, a, t0, cx=960, cy=640, size=(600, 730)):
-    """de bladzijde met de genoemde tegels lichtgoud omlijst (inleiding terwijl George uitlegt)"""
+def page_card(ov, t, tiles, a, t0, hoogte=860, top=180):
+    """de HELE bladzijde (eigen verhouding), met de genoemde tegels goud omlijst"""
     if a <= 0: return
-    keys = [(0, (PW / 2, PH * 0.50, 1.18))]
-    def extra(t, box):
-        for j, r in enumerate(tiles):
-            g = seg(t, t0 + 0.3 + j * 0.5, t0 + 0.7 + j * 0.5)
-            if g > 0: box(r, g * (0.75 + .25 * math.sin(t * 6)), 7)
-    view = page_view(t, keys, extra); view = view.resize(size, Image.LANCZOS)
-    view.putalpha(view.getchannel("A").point(lambda v: int(v * a))); ov.alpha_composite(view, (int(cx - size[0] / 2), int(cy - size[1] / 2)))
+    k = hoogte / PH; bw = round(PW * k)
+    card = PAGE.resize((bw, hoogte), Image.LANCZOS).convert("RGBA")
+    for j, (x, y, w, h) in enumerate(tiles):
+        g = seg(t, t0 + 0.3 + j * 0.5, t0 + 0.7 + j * 0.5) * (0.75 + .25 * math.sin(t * 6))
+        if g > 0:
+            laag = Image.new("RGBA", card.size, (0, 0, 0, 0))
+            ImageDraw.Draw(laag).rounded_rectangle([x * bw - 5, y * hoogte - 5, (x + w) * bw + 5, (y + h) * hoogte + 5], radius=12, outline=(*GOLD, int(255 * g)), width=6, fill=(*GOLD_L, int(95 * g)))
+            card.alpha_composite(laag)
+    card.putalpha(card.getchannel("A").point(lambda v: int(v * a))); ov.alpha_composite(card, ((W - bw) // 2, top))
 
 def word_block(t, ov, d, k, pids, nparts, t_in, t_out, s=1.15, cy=500, note=None, idx=None, noteb=None):
     a = win(t, t_in, t_out, 0.25)
@@ -355,9 +347,9 @@ def word_block(t, ov, d, k, pids, nparts, t_in, t_out, s=1.15, cy=500, note=None
             paste_c(ov, im, cx - (wx - 850) * s + 0 * s, cy - (wy - 380) * s, a)
         # (alle plaatjes delen hetzelfde canvas, dus de afmetingen kloppen met put())
         return
-    word_state(ov, k, cx, cy, s, act, a, whole=whole)
     br = seg(t, t_in + 1.0, t_in + 1.5) * a
     brackets(d, k, nparts, cx, cy, s, br, act)
+    word_state(ov, k, cx, cy, s, act, a, whole=whole)
     suk_glow(ov, k, cx, cy, s, a, t)
     if note and noteb and noteb[0] <= t <= noteb[1]:
         na = win(t, noteb[0], noteb[1], 0.3) * a
@@ -367,11 +359,11 @@ def word_block(t, ov, d, k, pids, nparts, t_in, t_out, s=1.15, cy=500, note=None
 
 BE = S("s6") - 0.4
 def scene_tahta(t):
-    ov, d = new_ov(); kopje(d); titel(d, "Een woord met sukoon")
+    ov, d = new_ov(); kopje(d); titel(d, "Een woord met Soekoen")
     t0 = S("s5")
     page_card(ov, t, [TILE["tahta"]], win(t, t0 - 0.2, S("tahta-1") - 1.05, 0.3), t0 + 0.2)
     word_block(t, ov, d, "tahta", ["tahta-1", "tahta-2"], 2, S("tahta-1") - 1.0, E("tahta-rep") + 0.3, 0.85, 520,
-               note="De letter met sukoon krijgt geen eigen klinker", noteb=(S("tahta-1") - 0.2, E("tahta-1") + 0.9))
+               note="De letter met Soekoen krijgt geen eigen klinker", noteb=(S("tahta-1") - 0.2, E("tahta-1") + 0.9))
     return ov
 
 BF = S("s7") - 0.4
@@ -387,11 +379,11 @@ def scene_woorden(t):
 
 BH = S("s8") - 0.4
 def scene_minkum(t):
-    ov, d = new_ov(); kopje(d); titel(d, "Meer dan één sukoon")
+    ov, d = new_ov(); kopje(d); titel(d, "Meer dan één Soekoen")
     t0 = S("s7")
     page_card(ov, t, [TILE["minkum"]], win(t, t0 - 0.2, S("minkum-1") - 1.05, 0.3), t0 + 0.2)
     word_block(t, ov, d, "minkum", ["minkum-1", "minkum-2"], 2, S("minkum-1") - 1.0, E("minkum-rep") + 0.3, 0.8, 520,
-               note="Twee sukoons: lees ze allebei", noteb=(S("minkum-1") - 0.2, E("minkum-2") + 0.9))
+               note="Twee keer Soekoen: lees ze allebei", noteb=(S("minkum-1") - 0.2, E("minkum-2") + 0.9))
     return ov
 
 def scene_slot(t):
@@ -410,7 +402,7 @@ def scene_slot(t):
     CX = 380
     text_c(d, (CX, 200), "LES 9", font(84), (*GOLD_D, 255)); d.rounded_rectangle([CX - 90, 262, CX + 90, 268], radius=3, fill=(*GOLD, 255))
     text_c(d, (CX, 350), "Onthoud", font(64), (*INK, 255))
-    items = (("De sukoon staat", "boven de letter", t0 + 0.4, INK), ("Geen klinker", "geen extra klank", t0 + 2.4, SUKRED), ("Lees samen met", "de klank ervoor", t0 + 4.0, INK))
+    items = (("De Soekoen staat", "boven de letter", t0 + 0.4, INK), ("Geen klinker", "geen extra klank", t0 + 2.4, SUKRED), ("Lees samen met", "de klank ervoor", t0 + 4.0, INK))
     fin = seg(t, t0 + 8.4, t0 + 9.0)
     for i, (a_, b_, ta, col) in enumerate(items):
         k = seg(t, ta, ta + 0.5) * (1 - fin); y = 470 + i * 150

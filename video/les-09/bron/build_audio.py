@@ -8,7 +8,29 @@ def load(p, af=None):
     return np.frombuffer(subprocess.check_output(cmd), np.float32).copy()
 def rms(x):
     a = x[np.abs(x) > 0.01]; return float(np.sqrt((a ** 2).mean())) if len(a) else 1e-6
-nl = lambda n: load(f"{HERE}/nl/{n}.mp3", f"atempo={NL_TEMPO}")
+# Arabische woorden (fathah, kasrah, dammah, soekoen, koran) in de Nederlandse zinnen = Arabisch ingesproken George-opnames (nl/ar_woord/).
+# (begin, eind, opname) in seconden van de onbewerkte zin, afgelezen uit de golfvorm (chk_knip.png).
+F, K, D, S_, Q = "1-fathah", "2-kasrah", "3-dammah", "4-sukoon", "koran"
+VERVANG = {
+ "intro": [(1.765, 2.34, F), (2.675, 3.22, K), (3.57, 4.30, D), (6.915, 7.60, S_)],
+ "s2a": [(0.150, 0.725, S_), (2.42, 2.865, Q)], "s2b": [(0.600, 1.165, S_)], "s3": [(1.040, 1.575, S_)],
+ "s5": [(0.640, 1.255, S_), (2.905, 3.52, S_)], "s6": [(1.740, 2.40, S_)], "s7": [(1.405, 1.845, S_)], "s8": [(0.940, 1.430, S_)],
+}
+def trim(x, thr=0.012, pad=0.015):
+    i = np.nonzero(np.abs(x) > thr)[0]; return x[max(0, i[0] - int(pad * SR)): i[-1] + int(pad * SR)]
+def fade(x, ms=8):
+    n = int(SR * ms / 1000); x = x.copy(); x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n); return x
+def tempo(x):
+    p = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={NL_TEMPO}", "-f", "f32le", "-"], input=x.astype("<f4").tobytes(), capture_output=True, check=True)
+    return np.frombuffer(p.stdout, np.float32).copy()
+def nl(n):                                            # Nederlandse stukken op tempo, Arabische woorden op eigen tempo
+    x = load(f"{HERE}/nl/{n}.mp3"); ref = rms(x); delen = []; vorig = 0; gap = np.zeros(int(0.045 * SR), np.float32)
+    for a, b, w in VERVANG.get(n, []):
+        stuk = x[vorig:int(a * SR)]
+        if len(stuk) > SR // 20: delen += [fade(tempo(stuk)), gap]
+        o = trim(load(f"{HERE}/nl/ar_woord/{w}.mp3")); delen += [fade(o * (ref / rms(o))), gap]; vorig = int(b * SR)
+    if len(x) - vorig > SR // 20: delen.append(fade(tempo(x[vorig:])))
+    return np.concatenate(delen)
 def ar(file, a, b):                                   # knip uit originele opname (seconden), korte fade tegen klikjes
     x = load(f"{HERE}/boek-audio/Page9-{file:02d}.mp3"); x = x[int(a * SR):int(b * SR)].copy()
     n = int(0.012 * SR); x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n); return x

@@ -1,8 +1,8 @@
 # Les 9 – De sukoon (bladzijde 13) – instructievideo (CONCEPT, nog niet goedgekeurd)
 
 Uitvoer (`uit/`):
-- `les-09-de-sukoon.mp4` – 1920×1080, 30 fps, H.264 + AAC, ca. 99 s (kopie ook als `les-09.mp4` in deze map)
-- `voiceover.mp3` – voice-over: Nederlandse zinnen met ElevenLabs-stem George (`JBFqnCBsd6RMkjVDRZzb`, `eleven_multilingual_v2`, 1,12× tempo) + ORIGINELE Arabische boekopnames. Er is niets Arabisch door ElevenLabs gegenereerd. Geen muziek/geluidseffecten.
+- `les-09-de-sukoon.mp4` – 1920×1080, 30 fps, H.264 + AAC, ca. 103 s (kopie ook als `les-09.mp4` in deze map)
+- `voiceover.mp3` – voice-over: Nederlandse zinnen met ElevenLabs-stem George (`JBFqnCBsd6RMkjVDRZzb`, `eleven_multilingual_v2`, 1,12× tempo) + ORIGINELE Arabische boekopnames. De Arabische voorbeeldwoorden zijn originele boekopnames; de begrippen in de uitleg (zie v2) zijn door George op Arabische tekst ingesproken. Geen muziek/geluidseffecten.
 
 ## Gebruikte originele opnames (`bron/boek-audio/`, uit app-map `audio/`; bladzijde 13 = Page9-xx = tegel xx)
 De tegelopnames bestaan uit eerst de leesgedeelten, dan het hele woord (stiltedetectie in `seg.json`, controle met faster-whisper per knip).
@@ -30,3 +30,9 @@ Alle woorden staan echt op bladzijde 13 (tegels 5, 2, 6, 23, 11).
 cd bron; python maak_glyphs.py; python build_audio.py; python render_les09.py   # Edge, FFmpeg, Pillow, numpy, scipy
 ```
 Niet gekoppeld aan de app (book-data.js / sw.js ongewijzigd, niets op main).
+
+## v2 (feedback gebruiker, nog niet goedgekeurd en niet online)
+- Beeldtekst: "Soekoen". Fathah, kasrah, dammah, soekoen en Koran in de Nederlandse zinnen vervangen door George op Arabische tekst (`bron/nl/ar_woord/`; knippunten in `build_audio.py`, `chk_knip.png`). Koran-opname (`koran-opname.mp3`) is nieuw en nog niet door de gebruiker beluisterd.
+- Bladzijde met gecentreerde kop; in de woordscènes de hele bladzijde in eigen verhouding.
+- Handjes zoals in les 6; scheidingslijn dikker.
+- Vorige versie bewaard in `bron/v1/`.
