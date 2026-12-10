@@ -24,6 +24,27 @@ def segs(x, thr=0.05, gap=0.12):
 def trim(x, pad=.06):
     s = segs(x, .03, .5); a = max(0, s[0][0]-pad); b = min(len(x)/SR, s[-1][1]+pad); return x[int(a*SR):int(b*SR)]
 nl = {k: trim(nlload(k),.1) for k in ("s1","s2","s3a","s3b","s4","s5","s6","s7")}
+# De woorden fathah / kasrah / yaa in de Nederlandse zinnen worden vervangen door de goedgekeurde, op Arabische tekst
+# ingesproken opnames (ar/, George). Begin en eind (s) van elk woord in de versnelde zin, afgelezen uit golfvorm + spectrogram.
+TERMEN = {"s1": [("fathah", 1.270, 1.625), ("kasrah", 4.862, 5.360)],
+          "s2": [("kasrah", 0.185, 0.660), ("kasrah", 3.205, 3.715)],
+          "s4": [("kasrah", 0.165, 0.535), ("yaa", 3.785, 4.075)],
+          "s5": [("fathah", 1.395, 1.755), ("kasrah", 1.980, 2.520)],
+          "s6": [("fathah", 3.375, 3.765), ("kasrah", 5.135, 5.545)],
+          "s7": [("fathah", 1.325, 1.645), ("kasrah", 3.035, 3.445), ("kasrah", 4.905, 5.320)]}
+def fade(x, ms=8):
+    n = int(SR*ms/1000); x = x.copy(); x[:n] *= np.linspace(0,1,n); x[-n:] *= np.linspace(1,0,n); return x
+def term(naam):
+    x = load(f"{HERE}/ar/{naam}_ar.mp3"); idx = np.nonzero(np.abs(x) > 0.012)[0]
+    return x[max(0, idx[0]-int(.02*SR)) : idx[-1]+int(.02*SR)]
+def vervang(x, lijst):
+    gap = np.zeros(int(.03*SR), np.float32); delen = []; vorige = 0
+    for naam, a, b in lijst:
+        i = int(a*SR); j = min(len(x), int(b*SR)); w = term(naam)
+        delen += [fade(x[vorige:i]), gap, fade(w*(rms(x)/rms(w))), gap]; vorige = j
+    if vorige < len(x): delen.append(fade(x[vorige:]))
+    return np.concatenate(delen).astype(np.float32)
+for k, lijst in TERMEN.items(): nl[k] = vervang(nl[k], lijst)
 TARGET = rms(nl["s1"]); fit = lambda x: x*(TARGET/rms(x))
 def letter(n): return fit(trim(load(f"{HERE}/boek-audio/{n}.mp3")))
 def word(n):

@@ -146,13 +146,6 @@ def sc3(L, t):
     chip(d, 960, 900, "streepje onder  =  ie", pb, 1.0, 640, 44, True)
 
 # ------------------------------------------------------------- scene 4: kort en lang
-def finger(d, cx, cy, p):
-    """Eén vinger gaat open: p 0 (gekruld) .. 1 (gestrekt). Eenvoudige tekening."""
-    d.rounded_rectangle([cx - 70, cy, cx + 70, cy + 110], radius=40, fill=(*GOLD_L, 255), outline=(*GOLD_D, 255), width=5)       # vuist
-    ang = lerp(105, -5, p) * math.pi / 180; L = 150; wd = 44
-    x0, y0 = cx, cy + 10; x1, y1 = x0 + math.sin(ang) * L, y0 - math.cos(ang) * L
-    d.line([(x0, y0), (x1, y1)], fill=(*GOLD_D, 255), width=wd + 8); d.line([(x0, y0), (x1, y1)], fill=(*GOLD_L, 255), width=wd)
-    for (x, y) in ((x0, y0), (x1, y1)): d.ellipse([x - wd / 2, y - wd / 2, x + wd / 2, y + wd / 2], fill=(*GOLD_L, 255), outline=(*GOLD_D, 255), width=5)
 def sc4(L, t):
     d = ImageDraw.Draw(L, "RGBA"); t4 = S["s4"]; k4 = S["k4"]; ke = S["k4_lang_einde"]
     a_in = seg(t, t4[0] - .2, t4[0] + .5)
@@ -179,14 +172,6 @@ def sc4(L, t):
         for i in range(1, tels): d.line([(x_r - TEL * i, by - 28), (x_r - TEL * i, by + 28)], fill=(*GOLD_D, int(255 * a_in)), width=5)
         label(d, (x_l + x_r) / 2, by + 75, nm, a_in, 44, GOLD_D, True)
     # kasrah = geluid, lange yaa = (stil: geen originele opname beschikbaar)
-    # vinger: tijdens de zin over de vinger
-    fa = pulse(t, t4[0] + t4[1] - t4[0] - 4.6 - .3 + .35, k4[0] - .2, .4)
-    fs = t4[1] - 4.3
-    if fa > 0:
-        p = seg(t, fs + .4, fs + 1.6)
-        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay); finger(dd, 960, 840, p)
-        lay.putalpha(lay.getchannel("A").point(lambda v: int(v * fa))); L.alpha_composite(lay)
-        label(d, 1130, 880, "één vinger open = 1 tel", fa, 40, INK)
 
 # ------------------------------------------------------------- woorden (scene 5 en 6)
 WRD = {"w_alima": ("alima", ["'a", "li", "ma"], 1), "w_sami3a": ("sami3a", ["sa", "mi", "'a"], 1), "w_shariba": ("shariba", ["sja", "ri", "ba"], 1), "w_amila": ("amila", ["'a", "mi", "la"], 1)}

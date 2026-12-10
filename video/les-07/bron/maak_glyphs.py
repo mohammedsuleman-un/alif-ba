@@ -53,19 +53,37 @@ for k, L in WORDS.items():
         job(f"s_{k}_{i}w", [(c, INK), (m, INK)], 420, 460, 640); job(f"s_{k}_{i}b", [(c, INK)], 420, 460, 640)
 with cf.ThreadPoolExecutor(4) as ex: list(ex.map(lambda a: shot(*a), JOBS))
 def save(n, im): im.save(os.path.join(FIN, n + ".png"))
+# De fathah staat in dit lettertype ver boven de letter: elk streepje omlaag tot er nog een kleine ruimte over is (zoals les 6).
+from scipy import ndimage as nd
+GAP = 0.035
+def lower(mark, base, size):
+    m = np.array(mark); B = np.array(base) > 40
+    lab, n = nd.label(m > 0, structure=np.ones((3, 3))); out = np.zeros_like(m)
+    for i in range(1, n + 1):
+        ys, xs = np.nonzero(lab == i); x0, x1, top, bot = xs.min(), xs.max(), ys.min(), ys.max()
+        r = int(size * 0.17)   # ook de punten van de letter ernaast tellen mee, zodat de fathah er duidelijk BOVEN blijft
+        below = np.nonzero(B[top:, max(0, x0 - r):x1 + r + 1].any(axis=1))[0]
+        gap = (top + below[0] - bot) if len(below) and (ys.size > 200) else 0
+        dy = max(0, int(gap - size * GAP))
+        out[ys + dy, xs] = np.maximum(out[ys + dy, xs], m[ys, xs])
+    return Image.fromarray(out)
 for k in LET:
     b, mf = split(k, f"{k}_f_w", f"{k}_b"); _, mk = split(k, f"{k}_k_w", f"{k}_b")
+    mf = lower(mf, b, 470)
     save(f"{k}_ink", tint(b, hexrgb(INK))); save(f"{k}_gold", tint(b, hexrgb(GOLD))); save(f"{k}_F", tint(mf, hexrgb(RED))); save(f"{k}_K", tint(mk, hexrgb(RED)))
 b, m = split("bi", "bi_w", "bi_b"); save("bi_ink", tint(b, hexrgb(INK))); save("bi_mark", tint(m, hexrgb(RED)))
 b0 = np.array(A("bii_b"), np.float32); w0 = np.array(A("bii_w"), np.float32)
 save("bii_ink", tint(Image.fromarray(b0.astype(np.uint8)), hexrgb(INK))); save("bii_mark", tint(Image.fromarray(np.clip(w0 - b0, 0, 255).astype(np.uint8)), hexrgb(RED)))
 for k, L in WORDS.items():
     tot = None
+    heel = Image.fromarray(np.max([np.array(A(f"w_{k}_{j}b")) for j in range(3)], axis=0))
     for i in range(3):
         b, m = split(k, f"w_{k}_{i}w", f"w_{k}_{i}b")
+        if L[i][1] == FA: m = lower(m, heel, 440)
         save(f"w_{k}_L{i}ink", tint(b, hexrgb(INK))); save(f"w_{k}_L{i}gold", tint(b, hexrgb(GOLD)))
         tot = np.array(m, np.uint16) if tot is None else np.maximum(tot, np.array(m, np.uint16))
         b, m = split(k, f"s_{k}_{i}w", f"s_{k}_{i}b")
+        if L[i][1] == FA: m = lower(m, b, 420)
         save(f"s_{k}_{i}ink", tint(b, hexrgb(INK))); save(f"s_{k}_{i}gold", tint(b, hexrgb(GOLD))); save(f"s_{k}_{i}mark", tint(m, hexrgb(RED)))
     save(f"w_{k}_marks", tint(Image.fromarray(tot.astype(np.uint8)), hexrgb(RED)))
 print("ok", len(JOBS))
