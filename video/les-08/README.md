@@ -1,8 +1,8 @@
 # Les 8 – De dammah (bladzijde 12) – instructievideo
 
 Uitvoer:
-- `les-08.mp4` – 1920×1080, 30 fps, H.264 + AAC, ca. 92 s (kopie van `uit/les-08-de-dammah.mp4`)
-- `uit/voiceover.mp3` – voice-over: Nederlandse zinnen met ElevenLabs-stem George (`JBFqnCBsd6RMkjVDRZzb`, `eleven_multilingual_v2`) + ORIGINELE Arabische boekopnames. Er is geen Arabisch door ElevenLabs gegenereerd.
+- `les-08.mp4` – 1920×1080, 30 fps, H.264 + AAC, ca. 96 s (kopie van `uit/les-08-de-dammah.mp4`)
+- `uit/voiceover.mp3` – voice-over: Nederlandse zinnen met ElevenLabs-stem George (`JBFqnCBsd6RMkjVDRZzb`, `eleven_multilingual_v2`) + ORIGINELE Arabische boekopnames. De Koranwoorden en letterklanken zijn alleen originele boekopnames. De vaktermen fathah, kasrah, dammah en waaw in de Nederlandse zinnen zijn de door de gebruiker goedgekeurde opnames van George op Arabische tekst (`bron/nl/ar/`), ingeplakt door `build_audio.py`.
 
 ## Gebruikte originele opnames (`bron/boek-audio/`, uit de app-map `audio/`)
 Bladzijde 12 = audioreeks **Page8-NN** (tegel NN, leesvolgorde rechts→links, boven→onder).
@@ -25,7 +25,8 @@ De woordopnames bevatten zelf eerst de drie lettergrepen en daarna het hele woor
 ## Bronnen (`bron/`)
 - `maak_glyphs.py` – Arabische tekst (echte Unicode, Traditional Arabic Bold, door Edge gerenderd, dus juiste verbinding en klinkertekens) → transparante PNG's in `glyphs/`; letters en tekens zijn apart (dammah/fathah/kasrah in rood), alle lagen hebben identieke layout.
 - `build_audio.py` – monteert voice-over + `timeline.json` (tijdstip van elk onderdeel). `nl/` = George-clips, `boek-audio/` = originele opnames.
-- `render_les08.py` – scènes/animaties (Pillow → FFmpeg). De mond (ronde lippen) is met vectorvormen getekend. `pagina-12.jpg` = `pages/p-12.jpg`.
+- `render_les08.py` – scènes/animaties (Pillow → FFmpeg). Handjes (dicht → open) zoals in les 6. `pagina-12.jpg` = bladzijde 12 met gecentreerde kop (`pagina-12-origineel.jpg` = oude versie).
+- `verlaag_tekens.py` – zet fathah/dammah dicht op de letter (wordt door `maak_glyphs.py` aangeroepen).
 - `transcribe.py` – hulpmiddel (faster-whisper) om opnames te inventariseren.
 
 ## Opnieuw renderen
@@ -39,6 +40,6 @@ Vereist: Python 3 met Pillow, numpy, scipy; FFmpeg; Microsoft Edge.
 
 ## Niet nagekeken / aandachtspunten
 - De uitspraak van de Arabische opnames is niet door een mens beluisterd (alleen spraakherkenning + golfvorm). Graag even laten beluisteren.
-- Duur ca. 92 s i.p.v. 45–60 s: er zijn 6 woordopnames van ±3,4 s en 9+3 letterklanken, plus de voorgeschreven uitleg. Tekst is al flink ingekort.
+- Duur ca. 96 s i.p.v. 45–60 s: er zijn 6 woordopnames van ±3,4 s en 9+3 letterklanken, plus de voorgeschreven uitleg. Tekst is al flink ingekort.
 - Betekenis-chips (bv. "kutiba = het werd geschreven") zijn mijn aanvulling; schrappen kan in `WRD` in `render_les08.py`.
-- Niet gekoppeld aan de app (book-data.js / sw.js) en niets op main gezet.
+- Online in de app (bladzijde 12), `?v=2` in book-data.js.

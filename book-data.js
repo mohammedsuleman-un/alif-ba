@@ -240,7 +240,7 @@ window.BOOK = {
       { id: "p11_29", x: 0.2950, y: 0.8333, w: 0.1235, h: 0.0870 },
       { id: "p11_30", x: 0.1475, y: 0.8333, w: 0.1269, h: 0.0870 },
     ] },
-    { n: 12, title: "حركة الضمة", nl: "Damma", en: "Damma", image: "pages/p-12.jpg", video: "assets/video/les-08.mp4", tiles: [
+    { n: 12, title: "حركة الضمة", nl: "Damma", en: "Damma", image: "pages/p-12.jpg", video: "assets/video/les-08.mp4?v=2", tiles: [
       { id: "p12_01", x: 0.7324, y: 0.2669, w: 0.1321, h: 0.0990 },
       { id: "p12_02", x: 0.5832, y: 0.2669, w: 0.1286, h: 0.0990 },
       { id: "p12_03", x: 0.4340, y: 0.2669, w: 0.1286, h: 0.0990 },

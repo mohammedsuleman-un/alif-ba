@@ -24,7 +24,35 @@ def segs(x, thr=0.1, gap=0.3, minlen=0.12):
     return [a for a in m if a[1]-a[0] >= minlen]
 def trim(x, pad=.06):
     s = segs(x, .03, .5); a = max(0, s[0][0]-pad); b = min(len(x)/SR, s[-1][1]+pad); return x[int(a*SR):int(b*SR)]
-nl = {k: trim(nlload(k),.1) for k in ("s1","s2","s3","s4","s5","s6a","s6b","s7")}
+# De Arabische vaktermen in de Nederlandse zinnen worden vervangen door de door de gebruiker goedgekeurde opnames (nl/ar/, George op Arabische tekst).
+# Begin en eind (s) van elk woord in de onbewerkte zin (nl/*.mp3, tempo 1.0), afgelezen uit golfvorm + spectrogram; "de" ervoor blijft staan.
+VERVANG = {
+ "s1": [(1.49, 1.965, "fathah"), (2.225, 2.76, "kasrah"), (5.705, 6.17, "dammah")],
+ "s2": [(0.213, 0.512, "dammah"), (3.78, 4.18, "waaw")],
+ "s3": [(2.11, 2.56, "fathah"), (4.058, 4.51, "kasrah"), (5.772, 6.09, "dammah")],
+ "s4": [(0.247, 0.535, "dammah"), (3.135, 3.475, "waaw")],
+ "s6b": [(0.20, 0.535, "dammah")],
+ "s7": [(1.087, 1.52, "fathah"), (2.572, 3.01, "kasrah"), (4.042, 4.338, "dammah")],
+}
+def fade(x, ms=8):
+    n = int(SR*ms/1000); x = x.copy(); x[:n] *= np.linspace(0,1,n); x[-n:] *= np.linspace(1,0,n); return x
+def arwoord(n):
+    x = load(f"{HERE}/nl/ar/{n}.mp3"); i = np.nonzero(np.abs(x) > 0.012)[0]; return x[max(0,i[0]-int(.02*SR)):i[-1]+int(.03*SR)]
+nl = {}; KAART = {}
+for k in ("s1","s2","s3","s4","s5","s6a","s6b","s7"):
+    x = nlload(k); a0 = max(0, segs(x,.03,.5)[0][0]-.1)       # begin na bijsnijden
+    delen = []; pos = 0; nieuw = 0.0; punten = [(0.0, 0.0)]    # punten: (oude tijd, nieuwe tijd) in de zin
+    gap = np.zeros(int(.045*SR), np.float32)
+    for ws, we, w in VERVANG.get(k, []):
+        i, j = int(ws/NLTEMPO*SR), int(we/NLTEMPO*SR)
+        voor = fade(x[pos:i]); y = arwoord(w); y = fade(y*(rms(x)/rms(y)))
+        delen += [voor, gap]; nieuw += (len(voor)+len(gap))/SR; punten.append((i/SR, nieuw))
+        delen.append(y); nieuw += len(y)/SR
+        na = gap if j < len(x)-int(.15*SR) else gap[:0]
+        delen.append(na); nieuw += len(na)/SR; punten.append((j/SR, nieuw)); pos = j
+    delen.append(fade(x[pos:]) if pos else x); punten.append((len(x)/SR, nieuw + (len(x)-pos)/SR))
+    nl[k] = trim(np.concatenate(delen), .1)
+    KAART[k] = [[round(o-a0,3), round(n-a0,3)] for o,n in punten]
 TARGET = rms(nl["s1"]); fit = lambda x: x*(TARGET/rms(x))
 def letter(n): return fit(trim(load(f"{HERE}/boek-audio/{n}.mp3")))
 def word(n):
@@ -64,8 +92,8 @@ for k,x,gap in SEQ:
     out.append(x); t+=len(x)/SR
     if k=="d4": out.append(np.zeros(int(1.6*SR),np.float32)); t+=1.6; tl["d4_lang_einde"]=round(t,3)   # stille lange waaw-balk (geen originele opname beschikbaar)
 tail=3.5; out.append(np.zeros(int(tail*SR),np.float32)); t+=tail
-y=np.clip(np.concatenate(out),-1,1); tl["_totaal"]=round(t,3)
+y=np.clip(np.concatenate(out),-1,1); tl["_kaart"]=KAART; tl["_totaal"]=round(t,3)
 json.dump(tl,open(f"{HERE}/timeline.json","w"),indent=1)
 os.makedirs(f"{HERE}/../uit",exist_ok=True); raw=f"{HERE}/_tmp.raw"; y.astype("<f4").tofile(raw)
 subprocess.run(["ffmpeg","-v","error","-y","-f","f32le","-ar",str(SR),"-ac","1","-i",raw,"-af","loudnorm=I=-18:TP=-2:LRA=7","-ar","44100","-b:a","192k",f"{HERE}/../uit/voiceover.mp3"],check=True)
-os.remove(raw); print(json.dumps({k:v for k,v in tl.items() if not k.endswith("_delen")}))
+os.remove(raw); print(json.dumps({k:v for k,v in tl.items() if not k.endswith("_delen") and k!="_kaart"}))

@@ -70,6 +70,10 @@ def page_view(t, keys, extra):
 
 # ------------------------------------------------------------- tijden
 S = {k: v for k, v in TL.items()}
+def T(n, off):
+    """tijdstip in Nederlandse zin n; off = plek in de zin vóór het invoegen van de Arabische woorden (_kaart rekent om)"""
+    k = TL["_kaart"][n]; o, nw = [p[0] for p in k], [p[1] for p in k]
+    return S[n][0] + (float(np.interp(off, o, nw)) if off <= o[-1] else nw[-1] + off - o[-1])
 B = [0, S["s2"][0], S["s3"][0], S["s4"][0], S["s5"][0], S["s6a"][0], S["s7"][0], TOTAAL + 1]
 FADE = 0.4
 def scene_alpha(i, t): return clamp((t - (B[i] - FADE)) / FADE) * clamp((B[i + 1] + 0.05 - t) / FADE) if i > 0 else clamp((B[1] + 0.05 - t) / FADE)
@@ -80,39 +84,26 @@ def markimg(n):      # los klinkerteken (uitgesneden uit de glyph van ba)
     if n not in _mi:
         im = gl("ba_" + n); bb = im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox(); _mi[n] = im.crop(bb)
     return _mi[n]
-def mouth(L, cx, cy, r, a, k=0.0):
-    """Eenvoudig gezichtje met ronde lippen (alleen vectorvormen); k = 0..1: lippen extra rond tijdens de klank."""
-    if a <= 0: return
-    S2 = int(r * 3.2); lay = Image.new("RGBA", (S2, S2), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); c = S2 / 2
-    d.ellipse([c - r, c - r, c + r, c + r], fill=(255, 226, 190, 255), outline=(*GOLD_D, 255), width=6)          # gezicht
-    for sx in (-1, 1):                                                                                           # ogen
-        d.ellipse([c + sx * r * .36 - r * .09, c - r * .34 - r * .11, c + sx * r * .36 + r * .09, c - r * .34 + r * .11], fill=(*INK, 255))
-    d.arc([c - r * .08, c - r * .22, c + r * .08, c + r * .02], 20, 160, fill=(190, 140, 110, 255), width=4)      # neus
-    rx, ry = r * .30 * (1 - .10 * k), r * .30 * (1 + .12 * k)
-    my = c + r * .38
-    d.ellipse([my - my + c - rx - 10, my - ry - 10, c + rx + 10, my + ry + 10], fill=(214, 60, 90, 255))        # lippen (rond)
-    d.ellipse([c - rx * .55, my - ry * .55, c + rx * .55, my + ry * .55], fill=(110, 28, 44, 255))              # opening
-    lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a))); L.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
 def cardrect(d, cx, y0, y1, a, hw=205): d.rounded_rectangle([cx - hw, y0, cx + hw, y1], radius=40, fill=(255, 255, 255, int(255 * a)), outline=(*GOLD_L, int(255 * a)), width=4)
 
 # ------------------------------------------------------------- scene 1
 def sc1(L, t):
     t0, t1 = S["s1"]
     def extra(t, box):
-        box((.31, .026, .31, .058), pulse(t, t0 + 3.2, t0 + 5.8, .4))
-        box((.645, .072, .30, .046), pulse(t, t0 + 4.2, t0 + 6.4, .4))
-    keys = [(0, FULL), (2.4, FULL), (4.4, CAM_TOP), (t1 + 1.5, CAM_TOP)]
+        box((.362, .030, .278, .036), pulse(t, T("s1", 3.2), T("s1", 5.8), .4))   # "harakat ad-dammah"
+        box((.352, .076, .302, .038), pulse(t, T("s1", 4.2), T("s1", 6.4), .4))   # "boven de letter"
+    keys = [(0, FULL), (T("s1", 1.9), FULL), (T("s1", 3.9), CAM_TOP), (t1 + 1.5, CAM_TOP)]
     L.paste(page_view(t, keys, extra), (VX, VY))
     d = ImageDraw.Draw(L, "RGBA")
     a = seg(t, 0.3, 1.0); CX = 380
     text_c(d, (CX, 220), "LES 8", font(96), (*GOLD_D, int(255 * a)))
     d.rounded_rectangle([CX - 100, 290, CX + 100, 297], radius=4, fill=(*GOLD, int(255 * a)))
     text_c(d, (CX, 380), "De dammah", font(76), (*INK, int(255 * a)))
-    hv = seg(t, t0 + 3.2, t0 + 4.2)
+    hv = seg(t, T("s1", 3.2), T("s1", 4.2))
     put(L, gl("ba_ink"), CX, 660, .62, hv); put(L, gl("ba_D"), CX, 660, .62, hv)
     text_c(d, (CX, 880), "Derde klinkerteken", font(40, False), (*INK, int(230 * hv)))
 
-# ------------------------------------------------------------- scene 2: dammah + mond
+# ------------------------------------------------------------- scene 2: dammah
 def sc2(L, t):
     d = ImageDraw.Draw(L, "RGBA"); t2 = S["s2"]
     a_in = seg(t, t2[0] - .2, t2[0] + .5)
@@ -123,18 +114,16 @@ def sc2(L, t):
         cardrect(d, cx, 175, 715, a_in)
         glow(L, gl(f"{k}_ink"), cx, LY, .66, on * .8)
         put(L, gl(f"{k}_ink"), cx, LY, .66, a_in * (1 - on)); put(L, gl(f"{k}_gold"), cx, LY, .66, on)
-        p = seg(t, t2[0] + 0.9, t2[0] + 1.9) if k == "ba" else seg(t, c0 - 0.9, c0 - .35)
+        p = seg(t, T("s2", 0.9), T("s2", 1.9)) if k == "ba" else seg(t, c0 - 0.9, c0 - .35)
         if p > 0: put(L, gl(f"{k}_D"), cx, LY, .66, p, dy=-22 * (1 - p))
-    # uitleg onderaan: naam, waaw-vergelijking, mond
-    wa = pulse(t, t2[0] + 1.0, t2[0] + 3.0, .4)
+    # uitleg onderaan: naam, waaw-vergelijking, lippen
+    wa = pulse(t, T("s2", 0.3), T("s2", 3.0), .4)
     chip(d, 1400, 880, "dammah", 1.0, wa, 300, 50, True)
-    wv = pulse(t, t2[0] + 2.3, t2[0] + 4.4, .4)
+    wv = pulse(t, T("s2", 2.3), T("s2", 4.4), .4)
     if wv > 0:
         put(L, gl("waw_ink"), 700, 870, .33, wv); label(d, 960, 870, "lijkt op een kleine waaw", wv, 40, INK)
-    mv = seg(t, t2[0] + 4.9, t2[0] + 5.6) * (1 - seg(t, B[2] - .2, B[2] + .1))
-    ks = max(pulse(t, kk[k][0], kk[k][1] + .3, .1) for k in kk)
-    mouth(L, 960, 880, 82, mv, ks)
-    label(d, 960, 1005, "lippen rond: oe", mv, 38, INK)
+    mv = seg(t, T("s2", 4.9), T("s2", 5.6)) * (1 - seg(t, B[2] - .2, B[2] + .1))
+    chip(d, 960, 880, "lippen rond: oe", 0.0, mv, 480, 46)
 
 # ------------------------------------------------------------- scene 3: fathah - kasrah - dammah
 VOW = ((1380, "f", "F", "Fathah", "korte a"), (960, "k", "K", "Kasrah", "korte ie"), (540, "d", "D", "Dammah", "korte oe"))
@@ -142,13 +131,13 @@ ROW = (("ba", 360), ("ta", 580), ("dja", 800))
 def sc3(L, t):
     d = ImageDraw.Draw(L, "RGBA"); t3 = S["s3"]; a_in = seg(t, t3[0] - .2, t3[0] + .5)
     label(d, 960, 62, "Drie klinkertekens", a_in, 54, INK, True)
-    hdr = {"f": t3[0] + 1.3, "k": t3[0] + 3.0, "d": t3[0] + 4.5}
+    hdr = {"f": T("s3", 1.3), "k": T("s3", 3.0), "d": T("s3", 4.5)}
     for cx, v, M, nm, snd in VOW:
         ap = seg(t, hdr[v], hdr[v] + .5) * a_in; hot = pulse(t, hdr[v] + .1, hdr[v] + 1.6, .3)
         if ap > 0:
-            chip(d, cx, 135, nm, hot, ap, 330, 46, True)
-            mk = markimg(M); put(L, mk, cx + 128, 135 if M != "K" else 150, .42, ap)
-            label(d, cx, 205, snd, ap, 36, INK)
+            chip(d, cx, 148, nm, hot, ap, 330, 46, True)
+            mk = markimg(M); put(L, mk, cx + 128, 148 if M != "K" else 163, .42, ap)
+            label(d, cx, 218, snd, ap, 36, INK)
     for r, (k, y) in enumerate(ROW):
         for cx, v, M, nm, snd in VOW:
             cardrect(d, cx, y - 105, y + 105, a_in, 165)
@@ -158,40 +147,49 @@ def sc3(L, t):
             put(L, gl(f"{k}_{M}"), cx, y, .34, seg(t, hdr[v] + .2, hdr[v] + .8) * a_in)
 
 # ------------------------------------------------------------- scene 4: kort en lang
-def finger(d, cx, cy, p):
-    d.rounded_rectangle([cx - 70, cy, cx + 70, cy + 110], radius=40, fill=(*GOLD_L, 255), outline=(*GOLD_D, 255), width=5)
-    ang = lerp(105, -5, p) * math.pi / 180; Ln = 150; wd = 44
-    x0, y0 = cx, cy + 10; x1, y1 = x0 + math.sin(ang) * Ln, y0 - math.cos(ang) * Ln
-    d.line([(x0, y0), (x1, y1)], fill=(*GOLD_D, 255), width=wd + 8); d.line([(x0, y0), (x1, y1)], fill=(*GOLD_L, 255), width=wd)
-    for (x, y) in ((x0, y0), (x1, y1)): d.ellipse([x - wd / 2, y - wd / 2, x + wd / 2, y + wd / 2], fill=(*GOLD_L, 255), outline=(*GOLD_D, 255), width=5)
+_hand = {}
+def handjes():
+    """twee handjes (dicht -> open) zoals in les 6, elk precies in het midden van zijn cirkel"""
+    if "im" not in _hand:
+        im = Image.new("RGBA", (W, 370), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        emo = ImageFont.truetype("C:/Windows/Fonts/seguiemj.ttf", 135)
+        d.text((W / 2, 28), "Zo lang als één vinger openen", font=font(46, False), fill=(*INK, 255), anchor="mm")
+        cy = 185
+        for x, ch, onder in ((700, "\u270a", "dicht"), (1220, "\u261d", "open")):
+            d.ellipse([x - 108, cy - 108, x + 108, cy + 108], fill=(255, 240, 205, 255), outline=(*GOLD, 255), width=5)
+            h = Image.new("RGBA", (500, 500), (0, 0, 0, 0))
+            ImageDraw.Draw(h).text((250, 250), ch, font=emo, anchor="mm", embedded_color=True)
+            h = h.crop(h.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+            im.alpha_composite(h, (round(x - h.width / 2), round(cy - h.height / 2)))
+            d.text((x, 332), onder, font=font(38), fill=(*GOLD_D, 255), anchor="mm")
+        d.line([(870, cy), (1030, cy)], fill=(*GOLD, 255), width=10)
+        d.polygon([(1050, cy), (1016, cy - 22), (1016, cy + 22)], fill=(*GOLD, 255))
+        _hand["im"] = im
+    return _hand["im"]
 def sc4(L, t):
     d = ImageDraw.Draw(L, "RGBA"); t4 = S["s4"]; k4 = S["d4"]; ke = S["d4_lang_einde"]
     a_in = seg(t, t4[0] - .2, t4[0] + .5)
-    label(d, 960, 100, "Kort en lang", a_in, 60, INK, True)
+    label(d, 960, 80, "Kort en lang", a_in, 60, INK, True)
     RX, LX = 1330, 590
     on1 = pulse(t, k4[0], k4[1] + .3, .1)
     for cx, nm, on in ((RX, "bu", on1), (LX, "buu", 0)):
-        cardrect(d, cx, 170, 560, a_in, 340)
-        base = gl(f"{nm}_ink"); sc = .6
-        glow(L, base, cx, 365, sc, on * .8)
-        put(L, base, cx, 365, sc, a_in * (1 - on))
-        gold = Image.new("RGBA", base.size, (*GOLD, 0)); gold.putalpha(base.getchannel("A")); put(L, gold, cx, 365, sc, on)
-        put(L, gl(f"{nm}_mark"), cx, 365, sc, a_in)
-    label(d, RX, 600, "dammah", a_in, 46, RED, True); label(d, LX, 600, "lange waaw", a_in, 46, INK, True)
-    TEL = 280; by = 700
+        cardrect(d, cx, 140, 455, a_in, 340)
+        base = gl(f"{nm}_ink"); sc = .5
+        glow(L, base, cx, 298, sc, on * .8)
+        put(L, base, cx, 298, sc, a_in * (1 - on))
+        gold = Image.new("RGBA", base.size, (*GOLD, 0)); gold.putalpha(base.getchannel("A")); put(L, gold, cx, 298, sc, on)
+        put(L, gl(f"{nm}_mark"), cx, 298, sc, a_in)
+    label(d, RX, 497, "dammah", a_in, 46, RED, True); label(d, LX, 497, "lange waaw", a_in, 46, INK, True)
+    TEL = 280; by = 565
     for cx, tels, nm, t0, t1 in ((RX, 1, "1 tel", k4[0], k4[1]), (LX, 2, "2 tellen", k4[1] + .3, ke)):
         x_r = cx + TEL * tels / 2; x_l = x_r - TEL * tels
         d.rounded_rectangle([x_l, by - 28, x_r, by + 28], radius=28, fill=(*GOLD_L, int(110 * a_in)), outline=(*GOLD, int(255 * a_in)), width=4)
         p = seg(t, t0, t1)
         if p > 0: d.rounded_rectangle([x_r - TEL * tels * p, by - 28, x_r, by + 28], radius=28, fill=(*GOLD, 255))
         for i in range(1, tels): d.line([(x_r - TEL * i, by - 28), (x_r - TEL * i, by + 28)], fill=(*GOLD_D, int(255 * a_in)), width=5)
-        label(d, (x_l + x_r) / 2, by + 75, nm, a_in, 44, GOLD_D, True)
-    fs = t4[1] - 2.4; fa = pulse(t, fs, k4[0] - .1, .4)
-    if fa > 0:
-        p = seg(t, fs + .3, fs + 1.4)
-        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay); finger(dd, 960, 840, p)
-        lay.putalpha(lay.getchannel("A").point(lambda v: int(v * fa))); L.alpha_composite(lay)
-        label(d, 1330, 880, "één vinger open = 1 tel", fa, 40, INK)
+        label(d, (x_l + x_r) / 2, by + 66, nm, a_in, 44, GOLD_D, True)
+    ha = seg(t, T("s4", 4.0), T("s4", 4.0) + .5)      # handjes: als de stem over de vinger begint
+    if ha > 0: put(L, handjes(), 960, 870, 1.0, ha)
 
 # ------------------------------------------------------------- woorden (scene 5 en 6)
 WRD = {"kutiba": (["koe", "tie", "ba"], 0, "kutiba = het werd geschreven"), "khuliqa": (["khoe", "lie", "qa"], 0, "khuliqa = hij werd geschapen"),
@@ -223,7 +221,7 @@ def word_block(L, t, k, a, t_vis, names=False):
         if o > 0: glow(L, gl(f"s_{k}_{i}mark"), cx, SY - 15, .4, o * a, RED, 12)
         label(d, cx, SY + 150, syl[i], ap, 46, GOLD_D, True)
         if i < 2: label(d, (SX[i] + SX[i + 1]) / 2, SY - 15, "–", ap, 70, INK)
-        if names: label(d, cx, 640, MNAME[i], a * names, 40, RED, True)
+        if names: label(d, cx, SY - 178, MNAME[i], a * names, 40, RED, True)   # boven het vakje
     return gwh
 def arrow_rl(d, y, a):
     if a <= 0: return
@@ -254,7 +252,7 @@ def sc6(L, t):
     pageview(a1, {1: t6[0] + .3, 4: t6[0] + .9, 10: t6[0] + 1.5}, "Drie woorden", "van de bladzijde")
     kfirst = S["w_kabura"][0]
     a2 = seg(t, t6b[0] - .2, t6b[0] + .5) * (1 - seg(t, kfirst - .6, kfirst - .1))
-    pageview(a2, {3: t6b[0] + .5, 25: t6b[0] + 1.4}, "Dammah elders", "in het woord")
+    pageview(a2, {3: T("s6b", .5), 25: T("s6b", 1.4)}, "Dammah elders", "in het woord")
     for i, k in enumerate(order):
         c0, c1 = S["w_" + k]; start = c0 - .5
         end = {0: S["w_duriba"][0] - .5, 1: S["w_jumi3a"][0] - .5, 2: t6b[0] - .2, 3: S["w_yahabu"][0] - .5, 4: S["s7"][0] - .3}[i]
@@ -272,7 +270,7 @@ def sc7(L, t):
     d = ImageDraw.Draw(L, "RGBA"); t7 = S["s7"]; a = seg(t, t7[0] - .2, t7[0] + .5)
     end_t = TOTAAL - 3.4
     def extra(t, box):
-        t_s = t7[0] + 7.4; per = 0.19
+        t_s = T("s7", 7.4); per = 0.19
         for i in range(1, 31):
             on = pulse(t, t_s + (i - 1) * per, t_s + (i - 1) * per + .5, .12) if t < end_t else 0
             if on > 0: box(tile(i), on * .9)
@@ -281,11 +279,11 @@ def sc7(L, t):
     text_c(d, (CX, 150), "Onthoud", font(76), (*GOLD_D, int(255 * a)))
     d.rounded_rectangle([CX - 100, 212, CX + 100, 218], radius=3, fill=(*GOLD, int(255 * a)))
     for (M, nm, snd, y, t_on) in (("F", "fathah", "boven = a", 410, 1.0), ("K", "kasrah", "onder = ie", 640, 2.5), ("D", "dammah", "boven = oe", 870, 4.0)):
-        ia = seg(t, t7[0] + t_on, t7[0] + t_on + .7)
+        ia = seg(t, T("s7", t_on), T("s7", t_on) + .7)
         put(L, gl("ba_ink"), 230, y, .32, ia); put(L, gl(f"ba_{M}"), 230, y, .32, ia)
         label(d, 520, y - 40, nm, ia, 42, RED, True); label(d, 520, y + 20, snd, ia, 38, INK)
-    lv = pulse(t, t7[0] + 5.6, t7[0] + 7.4, .4)
-    if lv > 0: mouth(L, 380, 1010, 40, lv * .0 + lv); label(d, 600, 1010, "lippen rond", lv, 36, INK)
+    lv = pulse(t, T("s7", 5.0), T("s7", 6.8), .4)
+    label(d, 380, 1005, "lippen rond: oe", lv, 40, INK)
     fa = seg(t, end_t, end_t + .8)
     if fa > 0:
         d.rectangle([0, 0, W, H], fill=(255, 251, 240, int(235 * fa)))

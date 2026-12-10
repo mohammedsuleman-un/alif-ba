@@ -81,4 +81,5 @@ for k, L in WORDS.items():
         b, m = split(k, f"s_{k}_{i}w", f"s_{k}_{i}b")
         save(f"s_{k}_{i}ink", tint(b, hexrgb(INK))); save(f"s_{k}_{i}gold", tint(b, hexrgb(GOLD))); save(f"s_{k}_{i}mark", tint(m, hexrgb(RED)))
     save(f"w_{k}_marks", tint(Image.fromarray(tot.astype(np.uint8)), hexrgb(RED)))
+import verlaag_tekens  # fathah/dammah dicht op de letter
 print("ok", len(JOBS))
