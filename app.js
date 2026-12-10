@@ -358,6 +358,7 @@
     els.prev.disabled = current === 0;
     els.next.disabled = current === BOOK.pages.length - 1;
     renderTiles();
+    setZoom(1);
     els.stageWrap.scrollTop = 0;
     // Volgende pagina alvast laden
     const nx = BOOK.pages[current + 1];
@@ -449,6 +450,48 @@
   };
   window.addEventListener("hashchange", route);
 
+  // ---------- Inzoomen: knoppen of twee vingers; ingezoomd schuif je met een vinger ----------
+  const MAX_ZOOM = 3;
+  let zoom = 1, base = null, pinch = null;
+  function setZoom(z, cx, cy) {
+    z = Math.min(Math.max(z, 1), MAX_ZOOM);
+    if (z < 1.05) z = 1;
+    const wrap = els.stageWrap, st = els.stage;
+    if (z === 1 && zoom === 1) return;
+    const wr = wrap.getBoundingClientRect(), r = st.getBoundingClientRect();
+    if (cx == null) { cx = wr.left + wr.width / 2; cy = wr.top + wr.height / 2; }
+    const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
+    if (zoom === 1) base = { w: r.width, h: r.height };
+    zoom = z;
+    wrap.classList.toggle("zoomed", z > 1);
+    Object.assign(st.style, z > 1
+      ? { width: base.w * z + "px", height: base.h * z + "px", maxWidth: "none", aspectRatio: "auto" }
+      : { width: "", height: "", maxWidth: "", aspectRatio: "" });
+    // hetzelfde punt van de bladzijde onder de vingers houden
+    const n = st.getBoundingClientRect();
+    wrap.scrollLeft += n.left + fx * n.width - cx;
+    wrap.scrollTop += n.top + fy * n.height - cy;
+    $("btnZoomOut").hidden = z === 1;
+    $("btnZoomIn").disabled = z === MAX_ZOOM;
+  }
+  $("btnZoomIn").onclick = () => setZoom(zoom < 1.75 ? 1.75 : zoom < 2.4 ? 2.4 : MAX_ZOOM);
+  $("btnZoomOut").onclick = () => setZoom(zoom > 2.4 ? 2.4 : zoom > 1.75 ? 1.75 : 1);
+  window.addEventListener("resize", () => setZoom(1));
+
+  const spread = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  els.stageWrap.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2 && !EDIT) pinch = { d: spread(e.touches), z: zoom };
+  }, { passive: true });
+  els.stageWrap.addEventListener("touchmove", (e) => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    const [a, b] = e.touches;
+    setZoom(pinch.z * spread(e.touches) / pinch.d, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+  }, { passive: false });
+  const endPinch = (e) => { if (e.touches.length < 2) pinch = null; };
+  els.stageWrap.addEventListener("touchend", endPinch);
+  els.stageWrap.addEventListener("touchcancel", endPinch);
+
   // Vegen: Arabisch boek, dus naar rechts vegen = volgende pagina
   let sx = null, sy = null;
   els.stageWrap.addEventListener("touchstart", (e) => {
@@ -456,7 +499,7 @@
     sx = e.touches[0].clientX; sy = e.touches[0].clientY;
   }, { passive: true });
   els.stageWrap.addEventListener("touchend", (e) => {
-    if (sx == null || EDIT) return;
+    if (sx == null || EDIT || zoom > 1) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     sx = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx > 0 ? els.next : els.prev).click();

@@ -102,6 +102,15 @@
       </div>
     </div>
 
+    <div class="zoom-ctl">
+      <button id="btnZoomIn" class="zoom-btn" aria-label="Inzoomen">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg>
+      </button>
+      <button id="btnZoomOut" class="zoom-btn" aria-label="Uitzoomen" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg>
+      </button>
+    </div>
+
     <div id="videoModal" class="video-modal" hidden>
       <button id="btnVideoClose" class="video-close" data-i18n-aria="close" aria-label="Sluiten">&times;</button>
       <video id="lessonVideo" controls playsinline preload="metadata"></video>
